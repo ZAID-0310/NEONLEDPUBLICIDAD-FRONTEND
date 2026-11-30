@@ -2,9 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/app/context/AutContext'; 
-import { getUserRoleString } from '@/lib/utils/auth'; // Importa el helper
 
-export default function AuthGuard({ children, requiredRole = null }) {
+export default function AuthGuard({ children, requiredRoles = null }) {
   const router = useRouter();
   const { user, isAuthenticated, isLoading } = useAuth();
   const [canRender, setCanRender] = useState(false);
@@ -15,31 +14,28 @@ export default function AuthGuard({ children, requiredRole = null }) {
     const checkAccess = async () => {
       if (isLoading) return;
 
-      if (!isAuthenticated) {
+       if (!isAuthenticated || !user) {
         if (isMounted) router.replace('/login');
         return;
       }
 
      
-      if (requiredRole) {
-        const currentUserRole = getUserRoleString(user); 
-        
-        if (!currentUserRole) {
+      if (requiredRoles) {
+        const allowedIds = Array.isArray(requiredRoles) 
+          ? requiredRoles 
+          : [requiredRoles];
+
+          const currentUserRoleId = user?.roleId;
+
+          if (!currentUserRoleId) {
            if (isMounted) router.replace('/dashboard/unauthorized');
            return;
         }
-        let requiredRolesList = [];
-        
-        if (typeof requiredRole === 'string') {
-            requiredRolesList = requiredRole.split(',').map(r => r.trim().toLowerCase());
-        } else if (Array.isArray(requiredRole)) {
-            requiredRolesList = requiredRole.map(r => r.toString().trim().toLowerCase());
-        }
-        const hasRequiredRole = requiredRolesList.some(reqRole => reqRole === currentUserRole);
+
+        const hasRequiredRole = allowedIds.includes(currentUserRoleId);
 
         if (!hasRequiredRole) {
           if (isMounted) {
-            console.warn(`User role '${currentUserRole}' does not match required '${requiredRole}'`);
             router.replace('/dashboard/unauthorized');
           }
           return;
@@ -52,7 +48,7 @@ export default function AuthGuard({ children, requiredRole = null }) {
     checkAccess();
 
     return () => { isMounted = false; };
-  }, [isLoading, isAuthenticated, user, requiredRole, router]);
+  }, [isLoading, isAuthenticated, user, requiredRoles, router]);
 
   if (isLoading || !canRender) {
     return (
