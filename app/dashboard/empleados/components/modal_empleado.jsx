@@ -344,7 +344,7 @@ export default function modal_empleado({
           });
           setButtonStatus(true);
         } else {
-          if (response.status === 200) {
+          if (response.status >= 200 && response.status < 300) {// Se cambió if response.status===200 por esto porque es el rango de respuestas exitosas.
             setError({
               status: false,
               message: "Empleado creado correctamente",
