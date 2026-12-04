@@ -2,7 +2,7 @@
 import url from "../../../../api/url";
 import { deleteCookie, getCookie, setCookie } from "cookies-next";
 import { safeJsonParse } from "@/lib/safe-json";
-
+import { ROLE_IDS } from '@/lib/constants/roles';
 const api_url = `${url}/api`;
 
 // ─── Estado de autorización EN MEMORIA ─────────────────────────────
@@ -242,6 +242,12 @@ const auth_service = {
     return _authState.rol;
   },
 
+  getCurrentRoleId: () => {
+    const roleObj = _authState.rol;
+    if (!roleObj) return null;
+    return roleObj.id_rol ? Number(roleObj.id_rol) : null;
+  },
+
   getCurrentPermissions: () => {
     return _authState.permisos;
   },
@@ -250,10 +256,10 @@ const auth_service = {
     return getCookie("token");
   },
 
-  hasRole: (role) => {
-    const userRole = auth_service.getCurrentRole();
-    if (!userRole) return false;
-    return userRole.toLowerCase() === role.toLowerCase();
+  hasRole: (roleId) => {
+    const currentRoleId = auth_service.getCurrentRoleId(); 
+    if (!currentRoleId || !roleId) return false;
+    return Number(currentRoleId) === Number(roleId);
   },
 
   hasPermission: (permission) => {
@@ -267,7 +273,7 @@ const auth_service = {
   },
 
   isAdmin: () => {
-    return auth_service.hasRole("administrador");
+    return auth_service.hasRole(ROLE_IDS.ADMIN); 
   },
 
   isAuthenticated: () => {
