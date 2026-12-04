@@ -98,8 +98,8 @@ const empleado_service = {
         return { status: response.status, error: true, message };
       }
 
-      return data;
-    } catch (error) {
+      return { ...data, status: response.status };// Se cambió return data por esto. Debe incluir el estado http de la respuesta.
+    } catch (error) {                             //El método create devolvía solo el JSON del backend (return data), sin incluir el estado HTTP real de la respuesta. Luego el formulario buscaba response.status === 200; si la API respondía, por ejemplo, 201 Created, podía mostrar error aunque el empleado se hubiera creado.
       console.error("Error al crear empleado:", error);
       return { status: 500, error: true, message: error.message };
     }

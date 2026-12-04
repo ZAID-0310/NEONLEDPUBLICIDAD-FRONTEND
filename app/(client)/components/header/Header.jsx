@@ -9,6 +9,7 @@ import { ChevronDown } from "lucide-react";
 import { getCookie } from "cookies-next";
 import { safeJsonParse } from "@/lib/safe-json";
 import styles from "./Header.module.css";
+import { ROLE_IDS } from '@/lib/constants/roles';
 import {
   Dialog,
   DialogContent,
@@ -56,21 +57,25 @@ export default function Header() {
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
 
   // Filtrado de los links segun permisos y roles del usuario
+  const currentRoleId = user?.roleId;
+  
   const filterLinks = dashboardLinks.filter((item) => {
-  const currentRole = user?.rol?.toLowerCase();   
+    
+    const hasPermission = 
+      !item.permission || auth_service.hasPermission(item.permission);
 
-  const hasPermission =
-    !item.permission || auth_service.hasPermission(item.permission);
+    let hasRole = true;
+    
+    if (item.roleIds && Array.isArray(item.roleIds) && item.roleIds.length > 0) {
+      if (!currentRoleId) {
+        hasRole = false;
+      } else {
+        hasRole = item.roleIds.includes(currentRoleId);
+      }
+    }
 
-  let hasRole = true;
-  if (item.roles && item.roles.length > 0) {
-    hasRole = item.roles.some(
-      (rolPermitido) => rolPermitido.toLowerCase() === currentRole,
-    );
-  }
-
-  return hasPermission && hasRole;
-});
+    return hasPermission && hasRole;
+  });
 
   useEffect(() => {
     const savedMenuState = localStorage.getItem("menuActive");
