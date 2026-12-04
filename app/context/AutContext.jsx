@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { deleteCookie, getCookie, setCookie } from "cookies-next";
 import { useRouter } from "next/navigation"; 
 import auth_service from "../dashboard/users/services/auth.service";
+import { ROLE_IDS } from '@/lib/constants/roles';
 
 const AuthContext = createContext();
 
@@ -12,8 +13,41 @@ export const useAuth = () => useContext(AuthContext);
 
 const sinAutorizacion = (user) => {
   if (!user || typeof user !== "object") return user;
-  const { rol, permisos, ...resto } = user;
+  const { permisos, ...resto } = user; 
   return resto;
+};
+
+
+const extractRoleIdFromResponse = (responseData) => {
+  
+
+  let rawId = null;
+
+  if (responseData.user?.rol?.id_rol !== undefined) {
+    rawId = responseData.user.rol.id_rol;
+
+  }
+
+  else if (responseData.user?.empleado?.rol?.id_rol !== undefined) {
+    rawId = responseData.user.empleado.rol.id_rol;
+  }
+
+  else if (responseData.rol?.id_rol !== undefined) {
+    rawId = responseData.rol.id_rol;
+
+  }
+  else if (Array.isArray(responseData.abilities)) {
+    if (responseData.abilities.includes("cliente")) {
+      rawId = ROLE_IDS.CLIENTE;
+    }
+  }
+  else if (responseData.user?.cliente && !responseData.user?.empleado) {
+    rawId = ROLE_IDS.CLIENTE;
+  }
+
+  const finalId = rawId ? parseInt(rawId, 10) : null;
+  
+  return finalId;
 };
 
 export const AuthProvider = ({ children }) => {
@@ -24,32 +58,35 @@ export const AuthProvider = ({ children }) => {
  
 
   useEffect(() => {
-
     let mounted = true;
-
 
     const verifyToken = async () => {
       const token = getCookie("token");
 
       if (!token) {
         if (mounted) {
-    setIsAuthenticated(false);
-    setUser(null);
-    setIsLoading(false);
-  }
-  return;
+          setIsAuthenticated(false);
+          setUser(null);
+          setIsLoading(false);
+        }
+        return;
       }
 
       try {
         const res = await auth_service.me();
         if (!mounted) return;
 
-
         if (res && res.user) {
-          const rolUsuario = res.rol || "cliente";
+          
+          const roleId = extractRoleIdFromResponse(res);
+          
+          const roleName = res.user.rol?.nombre || res.user.empleado?.rol?.nombre || "Usuario";
+
+
           const usuarioConRol = {
             ...res.user,
-            rol: rolUsuario,
+            roleId: roleId,       
+            rol: roleName,        
             permisos: res.permisos || [],
           };
 
@@ -96,12 +133,14 @@ export const AuthProvider = ({ children }) => {
         };
       }
 
-      const rolUsuario = result.rol || "cliente";
-      const permisos = result.permisos || [];
+      const roleId = extractRoleIdFromResponse(result);
+      const roleName = result.user.rol?.nombre || result.user.empleado?.rol?.nombre || "Usuario";
+
       const usuarioConRol = {
         ...result.user,
-        rol: rolUsuario,
-        permisos,
+        roleId: roleId,      
+        rol: roleName,       
+        permisos: result.permisos || [],
       };
 
       setUser(usuarioConRol);
@@ -113,7 +152,11 @@ export const AuthProvider = ({ children }) => {
 
       setIsAuthenticated(true);
       setIsLoading(false);
-      router.replace("/dashboard/main");
+      router.replace(
+        rolUsuario.toLowerCase() === "cliente"
+          ? "/dashboard/user-client/main" // Los clientes tienen un panel separado.
+          : "/dashboard/main", // Los demás roles conservan el panel general.
+      );
       return { success: true };
     } catch (error) {
       return {
@@ -146,8 +189,8 @@ export const AuthProvider = ({ children }) => {
       .replace(/\s+/g, "-");
 
   const hasPermission = (permiso) => {
-    const rol = user?.rol;
-    if (rol === "administrador") return true;
+    if (user?.roleId === ROLE_IDS.ADMIN) return true; 
+    
     const permisos = user?.permisos;
     if (!Array.isArray(permisos)) return false;
     const normalizados = permisos.map((p) => normalize(p));
