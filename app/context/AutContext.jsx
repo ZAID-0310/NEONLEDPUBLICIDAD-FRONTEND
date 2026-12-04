@@ -113,7 +113,11 @@ export const AuthProvider = ({ children }) => {
 
       setIsAuthenticated(true);
       setIsLoading(false);
-      router.replace("/dashboard/main");
+      router.replace(
+        rolUsuario.toLowerCase() === "cliente"
+          ? "/dashboard/user-client/main" // Los clientes tienen un panel separado.
+          : "/dashboard/main", // Los demás roles conservan el panel general.
+      );
       return { success: true };
     } catch (error) {
       return {
