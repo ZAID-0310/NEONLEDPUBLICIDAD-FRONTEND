@@ -86,6 +86,14 @@ export default function RolePermissionManager() {
 
   const esAdmin = rolSeleccionado?.nombre?.toLowerCase() === "administrador";
 
+  const esVentas = rolSeleccionado?.nombre?.toLowerCase() === "ventas";
+
+  const esPermisoModal = (permiso) => {
+    const slug = (permiso?.slug || "").toLowerCase();
+    const nombre = (permiso?.nombre || "").toLowerCase();
+    return slug.includes("modal") || nombre.includes("modal");
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -119,9 +127,16 @@ export default function RolePermissionManager() {
       setRolSeleccionado(selected);
 
       const res = await role_service.getPermisosDelRol(rolId);
-      setPermisosRol(
-        res && res.permisos ? res.permisos.map((p) => p.id_permiso) : [],
-      );
+      const idsCargados = res && res.permisos ? res.permisos.map((p) => p.id_permiso) : [];
+
+      const idsSanitizados = selected?.nombre?.toLowerCase() === "ventas"
+          ? idsCargados.filter((id) => {
+              const obj = permisosDisponibles.find((p) => p.id_permiso === id);
+              return obj ? !esPermisoModal(obj) : true;
+            })
+          : idsCargados;
+
+      setPermisosRol(idsSanitizados);
     } catch (error) {
       console.error("Error selecting role:", error);
       toast({
@@ -184,7 +199,7 @@ export default function RolePermissionManager() {
   const filteredPermissions = Array.isArray(permisosDisponibles)
     ? permisosDisponibles.filter((permiso) => {
         if (!permiso || !permiso.nombre) return false;
-
+        if (esVentas && esPermisoModal(permiso)) return false;
         const matchesSearch = permiso.nombre
           .toLowerCase()
           .includes((searchTerm || "").toLowerCase());
@@ -222,7 +237,11 @@ export default function RolePermissionManager() {
   const getPermissionStats = () => {
     if (!rolSeleccionado) return { total: 0, assigned: 0, percentage: 0 };
 
-    const total = permisosDisponibles.length;
+    const basePermisos = esVentas
+    ? permisosDisponibles.filter((p) => !esPermisoModal(p))
+    : permisosDisponibles;
+
+    const total = basePermisos.length;
     const assigned = permisosRol.length;
     const percentage = Math.round((assigned / total) * 100);
 
