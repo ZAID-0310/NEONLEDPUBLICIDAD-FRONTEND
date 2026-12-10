@@ -200,6 +200,9 @@ const auth_service = {
         setAuthCookie("empleado", data.empleado);
       }
 
+      // /me devuelve rol como { id_rol, nombre }; /login como texto
+      data.rol = data.rol?.nombre ?? data.rol;
+
       // rol y permisos: solo en memoria
       setAuthState(data);
 
