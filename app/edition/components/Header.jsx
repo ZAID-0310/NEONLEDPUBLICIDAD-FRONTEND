@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 export default function Header({ onNavigate }) {
   return (
-    <header className="flex items-center justify-between bg-slate-800 text-white px-6 py-3 h-16 fixed w-full z-30">
+    <header className="flex items-center justify-between bg-white text-black border-b border-gray-200 shadow-sm dark:bg-gray-800 dark:text-white dark:border-gray-700 px-6 py-3 h-16 fixed w-full z-30">
       <div className="flex items-center ml-0 md:ml-56"></div>
 
       <Button
