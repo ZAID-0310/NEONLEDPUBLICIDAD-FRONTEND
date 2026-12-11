@@ -156,9 +156,9 @@ export default function Page() {
       ]);
 
       if (responseTodos.status === 200 && responseMe.status === 200) {
-        // Filtramos solo los publicados
+        // NO filtramos solo los publicados, para que se vean los borradores
         const publicadosTodos = responseTodos.data;
-        const publicadosMios = responseMe.data.filter(isBlogPublished);
+        const publicadosMios = responseMe.data;
 
         setAllBlogs(publicadosTodos);
         setMyBlogs(publicadosMios);
