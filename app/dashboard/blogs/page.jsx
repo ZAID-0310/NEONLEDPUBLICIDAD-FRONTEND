@@ -157,7 +157,7 @@ export default function Page() {
 
       if (responseTodos.status === 200 && responseMe.status === 200) {
         // Filtramos solo los publicados
-        const publicadosTodos = responseTodos.data.filter(isBlogPublished);
+        const publicadosTodos = responseTodos.data;
         const publicadosMios = responseMe.data.filter(isBlogPublished);
 
         setAllBlogs(publicadosTodos);
