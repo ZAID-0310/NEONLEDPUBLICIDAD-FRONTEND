@@ -17,6 +17,7 @@ import {
   Search,
   Eye,
   Trash2,
+  AlertTriangle,
   Loader2,
   Filter,
   RefreshCw,
@@ -58,6 +59,15 @@ export default function Page() {
   const empleadoCookie = safeJsonParse(getCookie("empleado"), null);
   const id_empleado = empleadoCookie?.id_empleado ?? -1;
   const { isAuthenticated, user, hasPermission } = useAuth();
+
+  const [blogToDelete, setBlogToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
+  const confirmPhrase = blogToDelete ? `sudo eliminar blog ${blogToDelete.titulo}` : "";
+  const closeDeleteModal = () => {
+    setBlogToDelete(null);
+    setConfirmText("");
+  };
 
   const router = useRouter();
   
@@ -178,26 +188,11 @@ export default function Page() {
     }
   }
 
-  function confirmDelete(id) {
-    Swal.fire({
-      title: "¿Eliminar este blog?",
-      text: "Esta acción no se puede deshacer",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#f43f5e",
-      cancelButtonColor: "#64748b",
-      confirmButtonText: "Sí, eliminar",
-      cancelButtonText: "Cancelar",
-      buttonsStyling: true,
-      customClass: {
-        confirmButton: "!px-6",
-        cancelButton: "!px-6",
-      },
-    }).then((result) => {
-      if (result.isConfirmed) {
-        deleteBlog(id, id_empleado);
-      }
-    });
+  async function handleConfirmDelete() {
+    setIsDeleting(true);
+    await deleteBlog(blogToDelete.id_blog, id_empleado);
+    setIsDeleting(false);
+    closeDeleteModal();
   }
 
   async function deleteBlog(id, id_empleado) {
@@ -307,9 +302,9 @@ export default function Page() {
           >
             <Pencil className="w-4 h-4" />
           </Link>
-          {auth_service.hasRole("administrador") && (
+          {hasPermission("eliminar-blogs") && (
             <button
-              onClick={() => confirmDelete(blog.id_blog)}
+              onClick={() => setBlogToDelete(blog)}
               className="flex items-center justify-center p-2 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100 transition-colors"
               title="Eliminar blog"
             >
@@ -566,9 +561,9 @@ export default function Page() {
                                 <Pencil size={16} />
                               </Link>
 
-                              {auth_service.hasRole("administrador") && (
+                              {hasPermission("eliminar-blogs") && (
                                 <button
-                                  onClick={() => confirmDelete(blog.id_blog)}
+                                  onClick={() => setBlogToDelete(blog)}
                                   className="p-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-full transition-colors flex items-center justify-center"
                                   title="Eliminar blog"
                                 >
@@ -746,6 +741,87 @@ export default function Page() {
         </div>
       )}
     </main>
+      {blogToDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          onClick={() => !isDeleting && closeDeleteModal()}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-xl rounded-2xl bg-white shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-4 border-b border-slate-200 p-6">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                <AlertTriangle size={22} />
+              </div>
+              <h3 className="flex-1 text-2xl font-semibold text-slate-900">
+                Eliminar blog
+              </h3>
+              <button
+                onClick={closeDeleteModal}
+                disabled={isDeleting}
+                className="text-slate-400 hover:text-slate-600"
+                aria-label="Cerrar"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="space-y-4 p-6 text-slate-700">
+              <p>
+                El blog <strong>{blogToDelete.titulo}</strong> (ID #
+                {blogToDelete.id_card}) y su imagen se eliminarán de forma
+                permanente. Esta acción no se puede deshacer.
+              </p>
+              <p>
+                Escribe{" "}
+                <span className="font-semibold text-red-700">
+                  {confirmPhrase}
+                </span>{" "}
+                abajo para confirmar.
+              </p>
+              <input
+                type="text"
+                autoFocus
+                value={confirmText}
+                onChange={(e) => setConfirmText(e.target.value)}
+                disabled={isDeleting}
+                placeholder="Pega o escribe la frase aquí"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+              />
+              <p className="text-xs text-slate-500">
+                El botón Eliminar se activa cuando la frase coincide
+                exactamente.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between rounded-b-2xl border-t border-slate-200 bg-slate-50 px-6 py-4">
+              <button
+                onClick={closeDeleteModal}
+                disabled={isDeleting}
+                className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              >
+                <X size={14} />
+                Cancelar
+              </button>
+              <button
+                onClick={handleConfirmDelete}
+                disabled={isDeleting || confirmText !== confirmPhrase}
+                className="flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-red-200"
+              >
+                {isDeleting ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <Trash2 size={16} />
+                )}
+                Eliminar blog
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </RouteGuard>
   );
 }
