@@ -166,7 +166,6 @@ export default function Page() {
       ]);
 
       if (responseTodos.status === 200 && responseMe.status === 200) {
-        // NO filtramos solo los publicados, para que se vean los borradores
         const publicadosTodos = responseTodos.data;
         const publicadosMios = responseMe.data;
 
@@ -487,6 +486,9 @@ export default function Page() {
                     <th className="px-6 py-4 text-left font-medium text-sm">
                       Autor
                     </th>
+                    <th className="px-6 py-4 text-left font-medium text-sm">
+                      Estado
+                    </th>
                     <th className="px-6 py-4 text-center font-medium text-sm">
                       Acciones
                     </th>
@@ -541,6 +543,17 @@ export default function Page() {
                               </div>
                             </div>
                           </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm">
+                            {isBlogPublished(blog) ? (
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400">
+                                Público
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400">
+                                Borrador
+                              </span>
+                            )}
+                          </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
                             <div className="flex justify-center gap-1">
                               <Link
@@ -578,7 +591,7 @@ export default function Page() {
                   ) : (
                     <tr>
                       <td
-                        colSpan="6"
+                        colSpan="7"
                         className="px-6 py-16 text-center bg-white dark:bg-gray-900"
                       >
                         <div className="flex flex-col items-center">
