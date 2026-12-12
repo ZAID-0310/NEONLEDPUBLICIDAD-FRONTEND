@@ -254,7 +254,7 @@ export default function Page() {
     </div>
   );
 
-  // Componente para la vista de tarjetas (móvil)
+  // Componente para la vista de tarjetas  (móvil)
   const BlogCard = ({ blog }) => (
     <div className="bg-white dark:bg-gray-800 border border-gray-200 rounded-lg p-4 space-y-3">
       <div className="flex items-start justify-between">
