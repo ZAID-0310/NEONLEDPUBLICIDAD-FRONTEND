@@ -355,15 +355,15 @@ function EditionLayoutInner({ children }) {
         <div className="flex flex-1">
           {/* SIDEBAR ADAPTADO (Fijo en PC, Drawer desplazable en Móvil) */}
           <div
-            className={`w-64 bg-gradient-to-b from-slate-800 to-slate-900 text-white fixed top-0 left-0 h-full pt-20 shadow-xl z-50 transition-transform duration-300 ease-in-out ${
+            className={`w-64 bg-white text-black border-r border-gray-200 dark:bg-gray-800 dark:text-white dark:border-gray-700 fixed top-0 left-0 h-full pt-20 shadow-xl z-50 transition-transform duration-300 ease-in-out ${
               sidebarOpen ? "translate-x-0" : "-translate-x-full"
             } lg:translate-x-0`}
           >
-            <div className="px-6 py-4 border-b border-slate-700/50 relative">
+            <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 relative">
               {/* Botón X para cerrar en móvil */}
               <button
                 onClick={() => setSidebarOpen(false)}
-                className="lg:hidden absolute top-4 right-4 text-slate-400 hover:text-white"
+                className="lg:hidden absolute top-4 right-4 text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -381,7 +381,7 @@ function EditionLayoutInner({ children }) {
               </div>
               <div className="flex items-center justify-center space-x-2 mt-2">
                 <div className="h-2 w-2 rounded-full bg-emerald-500"></div>
-                <h1 className="text-lg tracking-wide font-extrabold">
+                <h1 className="text-lg tracking-wide font-extrabold text-[#0056b3] dark:text-white">
                   MODO EDICION
                 </h1>
                 <Pencil className="mb-1 h-4 w-4" />
@@ -389,10 +389,10 @@ function EditionLayoutInner({ children }) {
             </div>
 
             <div className="p-6 overflow-y-auto h-[calc(100%-140px)]">
-              <h2 className="text-xs font-medium uppercase tracking-wider text-slate-400 mb-4 flex items-center">
-                <span className="h-px flex-grow bg-slate-700 mr-2"></span>
+              <h2 className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-4 flex items-center">
+                <span className="h-px flex-grow bg-gray-200 dark:bg-gray-600 mr-2"></span>
                 Estructura
-                <span className="h-px flex-grow bg-slate-700 ml-2"></span>
+                <span className="h-px flex-grow bg-gray-200 dark:bg-gray-600 ml-2"></span>
               </h2>
 
               <div className="space-y-3 w-full mb-auto">
@@ -401,8 +401,8 @@ function EditionLayoutInner({ children }) {
                     !isTemplatesActive &&
                     !actions.formLoading &&
                     selectedSection === "header"
-                      ? "bg-gradient-to-r from-slate-700 to-slate-800 text-white shadow-lg border-l-4 border-emerald-500"
-                      : "bg-slate-800/30 hover:bg-slate-700/50 hover:translate-x-1 disabled:cursor-not-allowed disabled:opacity-50"
+                      ? "bg-[#0056b3]/10 text-[#0056b3] dark:bg-white/10 dark:text-white border-l-4 border-[#0056b3]"
+                      : "text-black hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 hover:translate-x-1 disabled:cursor-not-allowed disabled:opacity-50"
                   }`}
                   disabled={isTemplatesActive || actions.formLoading}
                   onClick={() => handleSectionClick("header")}
@@ -412,8 +412,8 @@ function EditionLayoutInner({ children }) {
                       !isTemplatesActive &&
                       !actions.formLoading &&
                       selectedSection === "header"
-                        ? "text-emerald-400"
-                        : "text-slate-400 group-hover:text-white"
+                        ? "text-[#0056b3] dark:text-white"
+                        : "text-gray-600 group-hover:text-[#0056b3] dark:text-gray-300 dark:group-hover:text-white"
                     }`}
                   />
                   Header
@@ -424,8 +424,8 @@ function EditionLayoutInner({ children }) {
                     !isTemplatesActive &&
                     !actions.formLoading &&
                     selectedSection === "body"
-                      ? "bg-gradient-to-r from-slate-700 to-slate-800 text-white shadow-lg border-l-4 border-emerald-500"
-                      : "bg-slate-800/30 hover:bg-slate-700/50 hover:translate-x-1 disabled:cursor-not-allowed disabled:opacity-50"
+                      ? "bg-[#0056b3]/10 text-[#0056b3] dark:bg-white/10 dark:text-white border-l-4 border-[#0056b3]"
+                      : "text-black hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 hover:translate-x-1 disabled:cursor-not-allowed disabled:opacity-50"
                   }`}
                   disabled={isTemplatesActive || actions.formLoading}
                   onClick={() => handleSectionClick("body")}
@@ -435,8 +435,8 @@ function EditionLayoutInner({ children }) {
                       !isTemplatesActive &&
                       !actions.formLoading &&
                       selectedSection === "body"
-                        ? "text-emerald-400"
-                        : "text-slate-400 group-hover:text-white"
+                        ? "text-[#0056b3] dark:text-white"
+                        : "text-gray-600 group-hover:text-[#0056b3] dark:text-gray-300 dark:group-hover:text-white"
                     }`}
                   />
                   Body
@@ -447,8 +447,8 @@ function EditionLayoutInner({ children }) {
                     !isTemplatesActive &&
                     !actions.formLoading &&
                     selectedSection === "footer"
-                      ? "bg-gradient-to-r from-slate-700 to-slate-800 text-white shadow-lg border-l-4 border-emerald-500"
-                      : "bg-slate-800/30 hover:bg-slate-700/50 hover:translate-x-1 disabled:cursor-not-allowed disabled:opacity-50"
+                      ? "bg-[#0056b3]/10 text-[#0056b3] dark:bg-white/10 dark:text-white border-l-4 border-[#0056b3]"
+                      : "text-black hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 hover:translate-x-1 disabled:cursor-not-allowed disabled:opacity-50"
                   }`}
                   disabled={isTemplatesActive || actions.formLoading}
                   onClick={() => handleSectionClick("footer")}
@@ -458,18 +458,18 @@ function EditionLayoutInner({ children }) {
                       !isTemplatesActive &&
                       !actions.formLoading &&
                       selectedSection === "footer"
-                        ? "text-emerald-400"
-                        : "text-slate-400 group-hover:text-white"
+                        ? "text-[#0056b3] dark:text-white"
+                        : "text-gray-600 group-hover:text-[#0056b3] dark:text-gray-300 dark:group-hover:text-white"
                     }`}
                   />
                   Footer
                 </button>
               </div>
 
-              <h2 className="text-xs mt-3 font-medium uppercase tracking-wider text-slate-400 mb-4 flex items-center">
-                <span className="h-px flex-grow bg-slate-700 mr-2"></span>
+              <h2 className="text-xs mt-3 font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-4 flex items-center">
+                <span className="h-px flex-grow bg-gray-200 dark:bg-gray-600 mr-2"></span>
                 OPCIONES
-                <span className="h-px flex-grow bg-slate-700 ml-2"></span>
+                <span className="h-px flex-grow bg-gray-200 dark:bg-gray-600 ml-2"></span>
               </h2>
 
               <Link
@@ -478,12 +478,12 @@ function EditionLayoutInner({ children }) {
                 aria-current={isHomeActive ? "page" : undefined}
                 className={`group w-full py-3 px-4 rounded-lg text-sm font-medium transition-all duration-300 flex items-center ${
                   isHomeActive
-                    ? "bg-gradient-to-r from-slate-700 to-slate-800 text-white shadow-lg border-l-4 border-emerald-500"
-                    : "bg-slate-800/30 hover:bg-slate-700/50 hover:translate-x-1"
+                    ? "bg-[#0056b3]/10 text-[#0056b3] dark:bg-white/10 dark:text-white border-l-4 border-[#0056b3]"
+                    : "text-black hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 hover:translate-x-1"
                 }`}
               >
                 <House
-                  className={`mr-3 h-4 w-4 ${isHomeActive ? "text-emerald-400" : "text-slate-400 group-hover:text-white"}`}
+                  className={`mr-3 h-4 w-4 ${isHomeActive ? "text-[#0056b3] dark:text-white" : "text-gray-600 group-hover:text-[#0056b3] dark:text-gray-300 dark:group-hover:text-white"}`}
                 />
                 Inicio
               </Link>
@@ -500,26 +500,26 @@ function EditionLayoutInner({ children }) {
                 aria-current={isTemplatesActive ? "page" : undefined}
                 className={`group w-full py-3 px-4 rounded-lg text-sm font-medium transition-all duration-300 flex items-center ${
                   isTemplatesActive
-                    ? "bg-gradient-to-r from-slate-700 to-slate-800 text-white shadow-lg border-l-4 border-emerald-500"
-                    : "bg-slate-800/30 hover:bg-slate-700/50 hover:translate-x-1"
+                    ? "bg-[#0056b3]/10 text-[#0056b3] dark:bg-white/10 dark:text-white border-l-4 border-[#0056b3]"
+                    : "text-black hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 hover:translate-x-1"
                 }`}
               >
                 <BookTemplate
-                  className={`mr-3 h-4 w-4 ${isTemplatesActive ? "text-emerald-400" : "text-slate-400 group-hover:text-white"}`}
+                  className={`mr-3 h-4 w-4 ${isTemplatesActive ? "text-[#0056b3] dark:text-white" : "text-gray-600 group-hover:text-[#0056b3] dark:text-gray-300 dark:group-hover:text-white"}`}
                 />
                 Plantillas
               </Link>
 
-              <h2 className="text-xs mt-6 font-medium uppercase tracking-wider text-slate-400 mb-3 flex items-center">
-                <span className="h-px flex-grow bg-slate-700 mr-2"></span>
+              <h2 className="text-xs mt-6 font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3 flex items-center">
+                <span className="h-px flex-grow bg-gray-200 dark:bg-gray-600 mr-2"></span>
                 Acciones
-                <span className="h-px flex-grow bg-slate-700 ml-2"></span>
+                <span className="h-px flex-grow bg-gray-200 dark:bg-gray-600 ml-2"></span>
               </h2>
 
               <Button
                 onClick={() => actions.onSave?.()}
                 disabled={!actions.onSave || actions.disabled}
-                className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                className="w-full bg-[#0056b3] hover:bg-[#004494] text-white font-semibold"
               >
                 {actions.loading ? (
                   <>
@@ -533,7 +533,7 @@ function EditionLayoutInner({ children }) {
                   </>
                 )}
               </Button>
-              <p className="mt-2 text-[11px] leading-4 text-slate-300">
+              <p className="mt-2 text-[11px] leading-4 text-gray-500 dark:text-gray-400">
                 El boton se habilita cuando el formulario esta listo para
                 guardar.
               </p>
@@ -541,7 +541,7 @@ function EditionLayoutInner({ children }) {
           </div>
 
           {/* CONTENIDO PRINCIPAL (Adaptado a ml-0 en Móvil y ml-64 en PC) */}
-          <div className="flex-1 p-6 ml-0 lg:ml-64 bg-slate-50 overflow-auto w-full pt-20 lg:pt-6">
+          <div className="flex-1 p-6 ml-0 lg:ml-64 bg-slate-50 dark:bg-gray-900 overflow-auto w-full pt-20 lg:pt-6">
             {children}
           </div>
         </div>
