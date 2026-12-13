@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import RouteGuard from "@/app/dashboard/components/RouteGuard";
 import { getCookie, deleteCookie, setCookie } from "cookies-next";
 import { useSearchParams, useRouter } from "next/navigation";
+import { useAuth } from "@/app/context/AutContext"; 
+import { ROLE_IDS, ROLE_DISPLAY_NAMES } from '@/lib/constants/roles';
 import {
   User,
   Mail,
@@ -34,13 +36,15 @@ import { safeJsonParse } from "@/lib/safe-json";
 export default function Page() {
   const [userData, setUserData] = useState(null);
   const [empleadoData, setEmpleadoData] = useState(null);
-  const [userRole, setUserRole] = useState("Usuario");
   const [isClient, setIsClient] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
-
+  
   const [imageUrl, setImageUrl] = useState(null);
+  const { user } = useAuth();
+  const currentRoleId = user?.roleId;
+
 
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -112,7 +116,6 @@ export default function Page() {
           const data = await response.json();
           if (data.status === 200) {
             setEmpleadoData(data.data);
-            setUserRole(data.data.rol?.nombre || "Usuario");
             setImageUrl(
               data.data.imagen_perfil_url ||
                 "https://images.rawpixel.com/image_png_social_square/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIzLTAxL3JtNjA5LXNvbGlkaWNvbi13LTAwMi1wLnBuZw.png",
@@ -169,7 +172,6 @@ export default function Page() {
 
               if (data.status === 200) {
                 setEmpleadoData(data.data);
-                setUserRole(data.data.rol?.nombre || "Usuario");
                 setImageUrl(
                   data.data.imagen_perfil_url ||
                     "https://images.rawpixel.com/image_png_social_square/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIzLTAxL3JtNjA5LXNvbGlkaWNvbi13LTAwMi1wLnBuZw.png",
@@ -316,25 +318,45 @@ export default function Page() {
   const telefono =
     empleadoData?.telefono || userData?.telefono || "No disponible";
 
-  const getRolePermissions = (role) => {
-    switch (role.toLowerCase()) {
-      case "administrador":
-        return [
-          "Acceso Total",
-          "Gestión de Empleados",
-          "Reportes",
-          "Configuración",
-        ];
-      case "marketing":
-        return ["Gestión de Contenido", "Campañas", "Análisis"];
-      case "ventas":
-        return ["Registro de Ventas", "Clientes", "Cotizaciones"];
-      default:
-        return ["Acceso Básico"];
-    }
+  
+  const ROLE_NAME_MAP = {
+  [ROLE_IDS.ADMIN]: "administrador",
+  [ROLE_IDS.MARKETING]: "marketing",
+  [ROLE_IDS.VENTAS]: "ventas",
+  [ROLE_IDS.CLIENTE]: "cliente"
+};
+
+
+  const getRolePermissions = (roleInput) => {
+    
+     if (!roleInput) return ["Acceso Básico"];
+     
+
+     const roleName = ROLE_NAME_MAP[roleInput];
+
+     if (!roleName) return ["Acceso Básico"];
+
+     switch (roleName.toLowerCase()) {
+    case "administrador":
+      return [
+        "Acceso Total",
+        "Gestión de Empleados",
+        "Reportes",
+        "Configuración",
+      ];
+    case "marketing":
+      return ["Gestión de Contenido", "Campañas", "Análisis"];
+    case "ventas":
+      return ["Registro de Ventas", "Clientes", "Cotizaciones"];
+    case "cliente":
+      return ["Ver Mis Propuestas", "Mi Panel Personal"];
+    default:
+      return ["Acceso Básico"];
+  }
   };
 
-  const permissions = getRolePermissions(userRole);
+    const permissions = getRolePermissions(currentRoleId) || [];
+
 
   return (
     <RouteGuard>
@@ -394,10 +416,10 @@ export default function Page() {
                       </div>
                     )}
                     <Badge className="absolute -bottom-2 left-1/2 -translate-x-1/2 py-0.5 text-xs bg-[#4450f8] text-white">
-                      {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
+                      {(user?.rol?.nombre || "Usuario").charAt(0).toUpperCase() + (user?.rol?.nombre || "Usuario").slice(1)}
                     </Badge>
 
-                    {!empleadoId && userRole !== "cliente" && (
+                    {!empleadoId && user?.roleId !== ROLE_IDS.CLIENTE && (
                       <div className="mt-2">
                         <ProfileImageUpload
                           empleadoId={empleadoData?.id_empleado}
@@ -434,7 +456,7 @@ export default function Page() {
                         <Button
                           variant="outline"
                           onClick={() =>
-                            userRole === "cliente"
+                            user?.roleId === ROLE_IDS.CLIENTE 
                               ? setShowEditModalCliente(true)
                               : setShowEditModal(true)
                           }
@@ -572,7 +594,7 @@ export default function Page() {
                           Rol de Usuario
                         </h3>
                         <p className="text-[#1056d2] dark:text-[#03c4ff] font-semibold text-sm">
-                          {userRole}
+                          {user?.rol?.nombre || ROLE_DISPLAY_NAMES[user?.roleId] || "Usuario"}
                         </p>
                       </div>
                     </div>

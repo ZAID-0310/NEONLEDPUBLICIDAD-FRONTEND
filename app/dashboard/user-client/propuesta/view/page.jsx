@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getCookie } from "cookies-next";
+import Link from "next/link";
 import GaleriaImagenes from "../components/galeria-imagenes/GaleriaImagenes";
 import GaleriaVideos from "../components/galeria-videos/GaleriaVideos";
 
@@ -76,19 +77,25 @@ export default function Page() {
             implementación, contáctanos para obtener una cotización.
           </p>
           <div className="w-full flex flex-col gap-2">
-            <button
-              // onClick={() => visualizar(p.id)}
+            {/* El formulario de contacto permite enviar la solicitud de cotización al backend. */}
+            <Link
+              href="/contacto"
               className="flex w-full font-bold justify-center items-center px-3 py-2 text-xs md:text-sm bg-azul-principal text-white border-2 rounded-md hover:bg-blue-700 transition"
             >
               Solicitar cotización
-            </button>
-            <button
-              // onClick={() => visualizar(p.id)}
+            </Link>
+            {/* Incluye el nombre de la propuesta para dar contexto al asesor por WhatsApp. */}
+            <a
+              href={`https://wa.me/51994078320?text=${encodeURIComponent(
+                `Hola, quisiera contactar con un asesor sobre la propuesta "${propuesta.message.nombre}".`,
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex w-full font-bold justify-center items-center px-3 py-2 text-xs md:text-sm bg-white rounded-md transition border-2
                border-[#00000080] border-opacity-10 dark:text-white dark:bg-black"
             >
               Contactar Asesor
-            </button>
+            </a>
           </div>
         </div>
       </div>

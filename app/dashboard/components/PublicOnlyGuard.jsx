@@ -3,16 +3,21 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/app/context/AutContext';
 
-export default function PublicOnlyGuard({ children, redirectTo = '/dashboard/main' }) {
+export default function PublicOnlyGuard({ children, redirectTo }) {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth(); // Se usa el rol al redirigir una sesión existente.
+  const authenticatedRedirect =
+    redirectTo ||
+    (user?.rol?.toLowerCase() === 'cliente'
+      ? '/dashboard/user-client/main' // Si ya inició sesión como cliente, llevarlo a su panel.
+      : '/dashboard/main'); // Mantiene el destino habitual para otros roles.
 
   useEffect(() => {
     if (isLoading) return;
     if (isAuthenticated) {
-      router.replace(redirectTo);
+      router.replace(authenticatedRedirect); // Respeta el panel correspondiente al usuario autenticado.
     }
-  }, [isLoading, isAuthenticated, router, redirectTo]);
+  }, [isLoading, isAuthenticated, router, authenticatedRedirect]);
 
   if (isLoading) {
     return (
