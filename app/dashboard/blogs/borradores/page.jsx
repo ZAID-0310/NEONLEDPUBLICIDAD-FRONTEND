@@ -89,7 +89,7 @@ export default function PageBorradores() {
 
     const query = searchQuery.toLowerCase().trim();
     const filtered = sourceData.filter((blog) =>
-      blog.titulo.toLowerCase().includes(query),
+      String(blog.titulo ?? "").toLowerCase().includes(query),
     );
 
     setFilteredBorradores(filtered);
@@ -127,7 +127,7 @@ export default function PageBorradores() {
       setIsRefreshing(true);
 
       // Obtener todos los borradores (estado_publicacion = 0)
-      const [responseTodos, responseMe] = await Promise.all([
+      const [todosResult, meResult] = await Promise.allSettled([
         axios.get(`${url}/api/cards/blog`, {
           headers: {
             Authorization: `Bearer ${getCookie("token")}`,
@@ -146,15 +146,33 @@ export default function PageBorradores() {
         }),
       ]);
 
-      if (responseTodos.status === 200 && responseMe.status === 200) {
+      const extractCards = (result) => {
+        if (result.status !== "fulfilled") return [];
+        const payload = result.value?.data;
+        if (Array.isArray(payload)) return payload;
+        if (Array.isArray(payload?.data)) return payload.data;
+        if (Array.isArray(payload?.cards)) return payload.cards;
+        return [];
+      };
+
+      const isDraft = (value) =>
+        value === false ||
+        value === null ||
+        value === undefined ||
+        Number(value) === 0;
+
+      const todos = extractCards(todosResult);
+      const me = extractCards(meResult);
+
+      if (todosResult.status === "fulfilled" || meResult.status === "fulfilled") {
         //console.log("Todos los borradores:", responseTodos.data);
         //console.log("Mis borradores:", responseMe.data);
         // Filtrar borradores (estado_publicacion = 0)
-        const borradoresTodos = responseTodos.data.filter(
-          (b) => b.estado_publicacion === 0,
+        const borradoresTodos = todos.filter(
+          (b) => isDraft(b.estado_publicacion),
         );
-        const borradoresMios = responseMe.data.filter(
-          (b) => b.estado_publicacion === 0,
+        const borradoresMios = me.filter(
+          (b) => isDraft(b.estado_publicacion),
         );
         setAllBorradores(borradoresTodos);
         setMyBorradores(borradoresMios);
