@@ -75,6 +75,22 @@ export default function Page() {
     fetchData();
   }, []);
 
+  // Recarga al volver al dashboard por navegación o foco del navegador.
+  useEffect(() => {
+    const refreshOnFocus = () => fetchData();
+    const refreshOnVisibility = () => {
+      if (document.visibilityState === "visible") fetchData();
+    };
+
+    window.addEventListener("focus", refreshOnFocus);
+    document.addEventListener("visibilitychange", refreshOnVisibility);
+
+    return () => {
+      window.removeEventListener("focus", refreshOnFocus);
+      document.removeEventListener("visibilitychange", refreshOnVisibility);
+    };
+  }, []);
+
   useEffect(() => {
     filterBlogs();
   }, [activeFilter, debouncedSearchQuery, allBlogs, myBlogs]);
@@ -157,11 +173,13 @@ export default function Page() {
           headers: {
             Authorization: `Bearer ${getCookie("token")}`,
           },
+          params: { _t: Date.now() },
         }),
         axios.get(`${url}/api/cards/blog/${id_empleado}`, {
           headers: {
             Authorization: `Bearer ${getCookie("token")}`,
           },
+          params: { _t: Date.now() },
         }),
       ]);
 
