@@ -206,7 +206,12 @@ class BlogOrchestrator {
       };
 
       const cardResult = await API.default.createCard(cardPayload);
-      result.cardId = cardResult?.id || cardResult?.data?.id;
+      // Admite los formatos devueltos por el API (id o id_card).
+      result.cardId =
+        cardResult?.id ||
+        cardResult?.id_card ||
+        cardResult?.data?.id ||
+        cardResult?.data?.id_card;
 
       if (!result.cardId) {
         throw new Error("No se pudo crear la card - ID no retornado");

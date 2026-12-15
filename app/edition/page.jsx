@@ -111,7 +111,9 @@ function EditionContent() {
 
   // Handler para éxito en guardado
   const handleFormSuccess = (result) => {
-    router.push("/dashboard/blogs");
+    // Fuerza una recarga de la lista para mostrar el blog recién creado.
+    router.push(`/dashboard/blogs?refresh=${Date.now()}`);
+    router.refresh();
   };
 
   // Handler para cancelar formulario
