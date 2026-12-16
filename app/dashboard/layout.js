@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import AuthGuard from "./components/AuthGuard";
+import SessionExpiryWatcher from "./components/SessionExpiryWatcher";
 import { Suspense } from 'react';
 import auth_service from "./users/services/auth.service";
 import { usePathname } from "next/navigation";
@@ -131,6 +132,7 @@ export default function RootLayout({ children }) {
 
   return (
     <AuthGuard>
+      <SessionExpiryWatcher />
       <Suspense 
         fallback={
           <div className="flex h-screen w-full items-center justify-center bg-gray-50 dark:bg-gray-900">
