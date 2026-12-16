@@ -62,10 +62,6 @@ export default function RootLayout({ children }) {
     if (name) setDisplayName(name);
   }, [empleadoData, userData]);
 
-  useEffect(() => {
-    setSidebarOpen(true);
-  }, []);
-
   // Efecto para el tema
   useEffect(() => {
     const savedMode = localStorage.getItem("darkMode") === "true";
