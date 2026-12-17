@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
-import Swal from 'sweetalert2';
 import { Loader2 } from 'lucide-react';
 import url from '@/api/url';
 
@@ -48,11 +47,73 @@ const getBg = (c, isMobile) =>
         ? `linear-gradient(${c.gradient_direction || 'to bottom'}, ${c.service_color}, ${c.service_color_2})`
         : c.service_color);
 
+function StatusAutoCloseModal({ statusModal, buttonColor, onClose }) {
+  const [shrink, setShrink] = useState(false);
+
+  useEffect(() => {
+    let raf2;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setShrink(true);
+      });
+    });
+
+    const timer = setTimeout(() => {
+      onClose();
+    }, 3000);
+
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+      clearTimeout(timer);
+    };
+  }, [onClose]);
+
+  const barColor = buttonColor || '#F97316';
+
+  return (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-sm overflow-hidden rounded-2xl bg-white text-slate-800 shadow-2xl"
+      >
+        <div className="p-6">
+          <h3 className="text-lg font-extrabold">{statusModal.title}</h3>
+          <p className="mt-2 text-sm text-slate-600">{statusModal.message}</p>
+        </div>
+
+        <div className="h-2 w-full bg-slate-200 overflow-hidden">
+          <div
+            className="h-full ease-linear"
+            style={{
+              width: shrink ? '0%' : '100%',
+              backgroundColor: barColor,
+              transitionProperty: 'width',
+              transitionDuration: '3000ms',
+              transitionTimingFunction: 'linear',
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ServicePopup({ idProducto, productoName }) {
   const [open,    setOpen]    = useState(false);
   const [config,  setConfig]  = useState(null);
   const [loading, setLoading] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [statusModal, setStatusModal] = useState({
+    open: false,
+    type: 'success',
+    title: '',
+    message: '',
+  });
 
   const [formData, setFormData] = useState({
     nombre:      '',
@@ -60,6 +121,90 @@ export default function ServicePopup({ idProducto, productoName }) {
     correo:      '',
     id_producto: idProducto,
   });
+
+  const validateForm = () => {
+  const newErrors = {};
+  const nombre = formData.nombre.trim();
+  const telefono = formData.telefono.trim();
+  const correo = formData.correo.trim();
+
+  if (!nombre) {
+    newErrors.nombre = 'El nombre es obligatorio.';
+  } else if (nombre.length < 3) {
+    newErrors.nombre = 'El nombre debe tener al menos 3 caracteres.';
+  }
+
+  const telefonoLimpio = formData.telefono.replace(/\D/g, '');
+
+ if (!telefonoLimpio) {
+  newErrors.telefono = 'El teléfono es obligatorio.';
+} else {
+  const mensajesTelefono = [];
+
+  if (!telefonoLimpio.startsWith('9')) {
+    mensajesTelefono.push('El primer dígito debe empezar por 9.');
+  }
+
+  if (telefonoLimpio.length !== 9) {
+    mensajesTelefono.push('El número debe tener exactamente 9 dígitos.');
+  }
+
+  if (mensajesTelefono.length > 0) {
+    newErrors.telefono = 'El primer dígito debe empezar por 9 y el número debe tener exactamente 9 dígitos. ';
+  }
+}
+  if (!correo) {
+    newErrors.correo = 'El correo es obligatorio.';
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+    newErrors.correo = 'Ingresa un correo electrónico válido.';
+  }
+
+  setErrors(newErrors);
+  return Object.keys(newErrors).length === 0;
+};
+
+const handleChange = (e) => {
+  const { name, value } = e.target;
+  setFormData((prev) => ({ ...prev, [name]: value }));
+
+  if (errors[name]) {
+    setErrors((prev) => ({ ...prev, [name]: '' }));
+  }
+};
+
+  
+
+  const closeStatusModal = useCallback(() => {
+    setStatusModal((prev) => ({ ...prev, open: false }));
+  }, []);
+
+  const handleSubmitSuccessOrError = (status) => {
+    setOpen(false);
+
+    if (status === 201) {
+      setStatusModal({
+        open: true,
+        type: 'success',
+        title: '¡Enviado!',
+        message: 'Nos pondremos en contacto contigo pronto.',
+      });
+      setFormData({ nombre: '', telefono: '', correo: '', id_producto: idProducto });
+    } else if (status === 429) {
+      setStatusModal({
+        open: true,
+        type: 'warning',
+        title: 'Límite alcanzado',
+        message: 'Has realizado demasiados envíos en poco tiempo. Espera un minuto e inténtalo de nuevo.',
+      });
+    } else {
+      setStatusModal({
+        open: true,
+        type: 'error',
+        title: 'Error',
+        message: 'No se pudo enviar el contacto.',
+      });
+    }
+  };
 
   // Detectar mobile
   useEffect(() => {
@@ -87,68 +232,78 @@ export default function ServicePopup({ idProducto, productoName }) {
     return () => clearTimeout(timer);
   }, [config, isMobile]);
 
-  const handleChange = (e) => {
-    let { name, value } = e.target;
-    if (name === 'telefono') {
-      value = value.replace(/\D/g, '');
-      if (value.length > 9) value = value.slice(0, 9);
-    }
-    setFormData((p) => ({ ...p, [name]: value }));
-  };
+  
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (formData.telefono.length !== 9) {
-      setOpen(false);
-      Swal.fire({ title: 'Error', text: 'El número de teléfono debe tener 9 dígitos.', icon: 'error', confirmButtonText: 'OK' });
+  e.preventDefault();
+
+  if (!validateForm()) {
+    return;
+  }
+
+  setLoading(true);
+  try {
+    const response = await axios.post(
+      URL_API,
+      {
+        nombre:      formData.nombre.trim(),
+        telefono:    formData.telefono.trim(),
+        correo:      formData.correo.trim(),
+        id_producto: Number(idProducto),
+      },
+      {
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      }
+    );
+
+    setFormData({ nombre: '', telefono: '', correo: '' });
+    setErrors({});
+    handleSubmitSuccessOrError(response.status);
+  } catch (err) {
+    console.error(err);
+    const status = err?.response?.status ?? 500;
+    const apiErrors = err?.response?.data?.errors;
+
+    if (status === 422 && apiErrors) {
+      const mappedErrors = {};
+      Object.keys(apiErrors).forEach((key) => {
+        mappedErrors[key] = apiErrors[key][0];
+      });
+      setErrors(mappedErrors);
       return;
     }
-    setLoading(true);
-    try {
-      const response = await axios.post(URL_API, {
-        nombre:      formData.nombre,
-        telefono:    formData.telefono,
-        correo:      formData.correo,
-        id_producto: Number(idProducto),
-      }, {
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      });
 
-      setOpen(false);
-      if (response.status === 201) {
-        Swal.fire({ title: '¡Enviado!', text: 'Nos pondremos en contacto contigo pronto.', icon: 'success', confirmButtonText: 'OK' });
-      } else {
-        Swal.fire({ title: 'Error', text: 'No se pudo enviar el contacto.', icon: 'error', confirmButtonText: 'OK' });
-      }
-    } catch (err) {
-      setOpen(false);
-      Swal.fire({ title: 'Error', text: 'Ocurrió un error inesperado.', icon: 'error', confirmButtonText: 'OK' });
-      console.error(err);
-    } finally {
-      setLoading(false);
-      setFormData({ nombre: '', telefono: '', correo: '', id_producto: idProducto });
-    }
-  };
+    handleSubmitSuccessOrError(status);
+  } finally {
+    setLoading(false);
+  }
+};
 
-  if (!config || !open) return null;
+
+  const activeConfig = config || MOCK_CONFIG;
 
   // Colores independientes según dispositivo
-  const titleColor  = isMobile ? (config.mobile_title_color  || config.title_color)  : config.title_color;
-  const buttonColor = isMobile ? (config.mobile_button_color || config.button_color)  : config.button_color;
-  const bg          = getBg(config, isMobile);
+  const titleColor  = isMobile ? (activeConfig.mobile_title_color  || activeConfig.title_color)  : activeConfig.title_color;
+  const buttonColor = isMobile ? (activeConfig.mobile_button_color || activeConfig.button_color)  : activeConfig.button_color;
+  const bg          = getBg(activeConfig, isMobile);
 
-  const leftImg   = config.left_image_url;
-  const rightImg  = config.right_image_url;
-  const mobileImg = config.mobile_image_url;
+  const leftImg   = activeConfig.left_image_url;
+  const rightImg  = activeConfig.right_image_url;
+  const mobileImg = activeConfig.mobile_image_url;
 
   const hasRightBg  = !!rightImg  && !isMobile;
   const hasMobileBg = !!mobileImg && isMobile;
 
-  const leftAlt   = config.left_alt   || productoName || '';
-  const rightAlt  = config.right_alt  || productoName || '';
-  const mobileAlt = config.mobile_alt || productoName || '';
+  const leftAlt   = activeConfig.left_alt   || productoName || '';
+  const rightAlt  = activeConfig.right_alt  || productoName || '';
+  const mobileAlt = activeConfig.mobile_alt || productoName || '';
+
+
+  
 
   return (
+    <>
+    {open && config && (
     <div
       onClick={() => setOpen(false)}
       className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/50 backdrop-blur-sm"
@@ -216,10 +371,10 @@ export default function ServicePopup({ idProducto, productoName }) {
               {config.title_text}
             </p>
 
-            <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
+            <form className="flex flex-col gap-3" onSubmit={handleSubmit} noValidate>
               {[
                 { name: 'nombre',   label: 'Nombre',   type: 'text',  placeholder: 'Tu nombre completo' },
-                { name: 'telefono', label: 'Teléfono', type: 'tel',   placeholder: '9 dígitos' },
+                { name: 'telefono', label: 'Teléfono', type: 'tel',   placeholder: 'Ej. 987654321' },
                 { name: 'correo',   label: 'Correo',   type: 'email', placeholder: 'tu@correo.com' },
               ].map(({ name, label, type, placeholder }) => (
                 <div key={name} className="flex flex-col gap-1">
@@ -227,12 +382,26 @@ export default function ServicePopup({ idProducto, productoName }) {
                     {label}
                   </label>
                   <input
-                    name={name} type={type} value={formData[name]}
-                    onChange={handleChange} required placeholder={placeholder}
-                    className="w-full rounded-full bg-white text-slate-800 text-sm px-4 py-2.5 outline-none focus:ring-2 focus:ring-white/50 placeholder-slate-400"
+                    name={name}
+                    type={type}
+                    maxLength={name === 'telefono' ? 9 : undefined}
+                    value={formData[name]}
+                    onChange={handleChange}
+                    placeholder={placeholder}
+                    className={`w-full rounded-full bg-white text-slate-800 text-sm px-4 py-2.5 outline-none transition placeholder-slate-400 ${
+                      errors[name]
+                        ? 'border-2 border-red-500 focus:ring-2 focus:ring-red-300'
+                        : 'border border-transparent focus:ring-2 focus:ring-white/50'
+                    }`}
                   />
+                  {errors[name] && (
+                    <p className="px-2 text-xs font-medium text-red-400">
+                      {errors[name]}
+                    </p>
+                  )}
                 </div>
-              ))}
+                  ))}
+                  
 
               <input type="hidden" name="id_producto" value={idProducto} readOnly />
 
@@ -251,5 +420,16 @@ export default function ServicePopup({ idProducto, productoName }) {
         </div>
       </div>
     </div>
+  )}
+
+
+  {statusModal.open && (
+        <StatusAutoCloseModal
+          statusModal={statusModal}
+          buttonColor={buttonColor}
+          onClose={closeStatusModal}
+        />
+      )}
+    </>
   );
 }

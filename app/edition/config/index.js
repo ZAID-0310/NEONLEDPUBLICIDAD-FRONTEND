@@ -132,8 +132,8 @@ export const DEFAULT_HEADER_VALIDATION_CONFIG = {
   titulo_link: { min: 10, max: 70, required: false }, // Campo opcional para el slug personalizado
   alt: { min: 60, max: 120, required: false },
   title: { min: 50, max: 70, required: false },
-  meta_title: { min: 50, max: 60, required: false },
-  meta_descripcion: { min: 150, max: 160, required: false },
+  meta_title: { max: 50, required: false },
+  meta_descripcion: { max: 150, required: false },
 };
 
 // Configuración de validación por defecto para Footer (común a todas las plantillas)

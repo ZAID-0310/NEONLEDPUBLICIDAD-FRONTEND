@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import SessionExpiryWatcher from "../dashboard/components/SessionExpiryWatcher";
 import { EditionActionsProvider } from "./components/EditionActionsContext";
 import { Button } from "@/components/ui/button";
 import {
@@ -332,6 +333,7 @@ function EditionLayoutInner({ children }) {
     <EditionActionsProvider
       value={{ actions, registerActions, requestNavigation }}
     >
+      <SessionExpiryWatcher />
       <div className="flex flex-col min-h-screen">
         <Header onNavigate={handleDashboardNavigation} />
 

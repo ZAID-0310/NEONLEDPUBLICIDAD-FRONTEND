@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import AuthGuard from "./components/AuthGuard";
+import SessionExpiryWatcher from "./components/SessionExpiryWatcher";
 import { Suspense } from 'react';
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -81,6 +82,7 @@ export default function RootLayout({ children }) {
     }
   }, [user]);
 
+  // Efecto para el tema
   useEffect(() => {
     const savedMode = localStorage.getItem("darkMode") === "true";
     setDarkMode(savedMode);
@@ -126,6 +128,7 @@ export default function RootLayout({ children }) {
   // 5. Renderizado Principal
   return (
     <AuthGuard>
+      <SessionExpiryWatcher />
       <Suspense
        fallback={
        <div className="flex h-screen w-full items-center justify-center bg-white">
