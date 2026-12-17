@@ -214,57 +214,70 @@ export default function RootLayout({ children }) {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <button
-                    onClick={toggleDarkMode}
-                    className="btn-ghost-safe p-2 rounded-md"
-                    type="button"
-                  >
-                    {darkMode ? (
-                      <Sun className="h-5 w-5" />
-                    ) : (
-                      <Moon className="h-5 w-5" />
-                    )}
-                  </button>
+                <button
+                  onClick={() => setLogoutDialogOpen(true)}
+                  disabled={isLoggingOut}
+                  className="btn-ghost-safe flex w-full items-center gap-3 px-2 py-2 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-70 whitespace-nowrap"
+                  type="button"
+                >
+                  {isLoggingOut ? (
+                    <>
+                      <svg
+                        className="animate-spin h-5 w-5 flex-shrink-0 text-pink-600"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
+                      </svg>
+                      <span>Saliendo...</span>
+                    </>
+                  ) : (
+                    <>
+                      <LogOut className="h-5 w-5 flex-shrink-0 text-pink-600" />
+                      <span>Cerrar Sesión</span>
+                    </>
+                  )}
+                </button>
 
-                  <button
-                    onClick={() => setLogoutDialogOpen(true)}
-                    disabled={isLoggingOut}
-                    className="btn-safe flex items-center justify-center px-3 py-2 text-sm font-medium rounded-md text-white bg-blue-primary hover:bg-blue-dark transition-colors disabled:opacity-70"
-                    type="button"
+                <button
+                  onClick={toggleDarkMode}
+                  className="btn-ghost-safe flex w-full items-center gap-3 px-2 py-1 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 whitespace-nowrap"
+                  type="button"
+                  role="switch"
+                  aria-checked={darkMode}
+                >
+                  <span
+                    className={`relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors ${
+                      darkMode ? "bg-blue-primary" : "bg-gray-200"
+                    }`}
                   >
-                    {isLoggingOut ? (
-                      <div className="flex items-center">
-                        <svg
-                          className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          ></path>
-                        </svg>
-                        <span>Saliendo...</span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center">
-                        <LogOut className="h-4 w-4 mr-2" />
-                        <span>Cerrar sesión</span>
-                      </div>
-                    )}
-                  </button>
-                </div>
+                    <span
+                      className={`absolute left-1 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow transition-transform ${
+                        darkMode ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    >
+                      {darkMode ? (
+                        <Moon className="h-3 w-3 text-blue-primary" />
+                      ) : (
+                        <Sun className="h-3 w-3 text-purple-500" />
+                      )}
+                    </span>
+                  </span>
+                  <span>Dark Mode</span>
+                </button>
               </div>
             ) : (
               <div className="flex flex-col items-center space-y-4">
