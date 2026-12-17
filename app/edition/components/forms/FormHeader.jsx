@@ -50,8 +50,8 @@ const DEFAULT_PLACEHOLDERS = {
   titulo_link: "Texto para generar el enlace del blog (opcional)",
   alt: "Descripción de la imagen para accesibilidad",
   title: "Título que aparece al pasar el mouse",
-  meta_title: "Título SEO (máx 60 caracteres)",
-  meta_descripcion: "Descripción SEO (máx 160 caracteres)",
+  meta_title: "Título SEO (máx 50 caracteres)",
+  meta_descripcion: "Descripción SEO (máx 150 caracteres)",
 };
 
 export default function FormHeader({
