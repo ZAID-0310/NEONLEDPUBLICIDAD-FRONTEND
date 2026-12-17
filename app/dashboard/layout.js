@@ -217,13 +217,13 @@ export default function RootLayout({ children }) {
                 <button
                   onClick={() => setLogoutDialogOpen(true)}
                   disabled={isLoggingOut}
-                  className="btn-ghost-safe flex w-full items-center gap-3 px-2 py-2 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-70 whitespace-nowrap"
+                  className="btn-safe flex w-full items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-md text-white bg-blue-primary hover:bg-blue-dark transition-colors disabled:opacity-70 whitespace-nowrap"
                   type="button"
                 >
                   {isLoggingOut ? (
                     <>
                       <svg
-                        className="animate-spin h-5 w-5 flex-shrink-0 text-pink-600"
+                        className="animate-spin h-4 w-4 flex-shrink-0 text-white"
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
@@ -246,8 +246,8 @@ export default function RootLayout({ children }) {
                     </>
                   ) : (
                     <>
-                      <LogOut className="h-5 w-5 flex-shrink-0 text-pink-600" />
-                      <span>Cerrar Sesión</span>
+                      <LogOut className="h-4 w-4 flex-shrink-0" />
+                      <span>Cerrar sesión</span>
                     </>
                   )}
                 </button>
@@ -270,9 +270,9 @@ export default function RootLayout({ children }) {
                       }`}
                     >
                       {darkMode ? (
-                        <Moon className="h-3 w-3 text-blue-primary" />
+                        <Moon className="h-3 w-3 text-gray-700" />
                       ) : (
-                        <Sun className="h-3 w-3 text-purple-500" />
+                        <Sun className="h-3 w-3 text-gray-700" />
                       )}
                     </span>
                   </span>
