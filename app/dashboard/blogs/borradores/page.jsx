@@ -271,7 +271,7 @@ export default function PageBorradores() {
       </Link>
     </div>
   );
-
+// Componente para mostrar cada borrador en vista de tarjetas (móvil)
   const BorradorCard = ({ blog }) => (
     <div className="bg-white border dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-4 space-y-3">
       <div className="flex items-start justify-between">
@@ -426,7 +426,7 @@ export default function PageBorradores() {
         <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-xl shadow-sm">
           <Loader2 className="h-10 w-10 text-sky-600 dark:text-sky-400 animate-spin mb-4" />
           <p className="text-slate-500 dark:text-slate-400 font-medium">
-            Cargando borradores...
+            Cargando borradores....
           </p>
         </div>
       ) : filteredBorradores.length === 0 ? (
