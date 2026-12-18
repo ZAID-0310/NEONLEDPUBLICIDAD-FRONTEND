@@ -361,6 +361,8 @@ const CustomerRow = ({
 
 // Componente de paginación
 const Pagination = ({ currentPage, totalPages, loadCustomers }) => {
+  if(totalPages <= 1) return null;
+
   const maxVisiblePages = 5;
   let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
   let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
@@ -738,7 +740,7 @@ const Customer = () => {
           )}
 
           {/* Paginación */}
-          {!state.isRefreshing && state.customers.length > 0 && (
+          {!state.isRefreshing && state.customers.length > 0 && state.totalPages > 1 && (
             <Pagination
               currentPage={state.currentPage}
               totalPages={state.totalPages}
