@@ -205,7 +205,7 @@ export default function RootLayout({ children }) {
                       {displayName}
                     </p>
                     <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                      {cleanUserRole}
+                      {displayRoleName}
                     </p>
                   </div>
                 </div>
