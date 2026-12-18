@@ -1,70 +1,79 @@
 'use client';
 
 import axios from 'axios';
-import Link from 'next/link'; // CAMBIO: Se usa Link de Next.js en vez de <a> para navegación SPA sin recarga completa
-import React, { useEffect, useRef, useState } from 'react'; // CAMBIO: Se importan useEffect y useRef para controlar el timeout
-import Swal from 'sweetalert2';
+import Link from 'next/link';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import url from '../../../../api/url';
 
 const URL_API = `${url}/api/reset_password`;
+const GENERIC_SUCCESS_MSG =
+    'Si el correo existe en nuestro sistema, te enviamos un enlace para restablecer tu contraseña (revisa también tu carpeta de spam).';
 
 export default function Page() {
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
+    const [status, setStatus] = useState(null); 
     const router = useRouter();
-    const timeoutRef = useRef(null); // CAMBIO: Guarda el ID del timeout para poder limpiarlo si el componente se desmonta
+    const timeoutRef = useRef(null);
 
-    // CAMBIO: Limpia el temporizador pendiente si el usuario sale de la vista antes de los 3 segundos
     useEffect(() => {
         return () => {
             if (timeoutRef.current) clearTimeout(timeoutRef.current);
         };
     }, []);
 
+    const handleChange = (e) => {
+        setEmail(e.target.value);
+        if (status) setStatus(null);
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const cleanEmail = email.trim(); // CAMBIO: Se guarda el correo limpio una sola vez para enviarlo sin espacios extra
+        const cleanEmail = email.trim();
 
         if (!cleanEmail) {
-            Swal.fire('Error', 'Por favor ingresa tu correo electrónico', 'error');
+            setStatus({
+                type: 'error',
+                message: 'Por favor ingresa tu correo electrónico.',
+            });
             return;
         }
 
         setLoading(true);
-        try {
-            const response = await axios.post(URL_API, { email: cleanEmail });
+        setStatus(null);
 
-            await Swal.fire({
-                title: 'Revisa tu correo (y tu carpeta de spam)',
-                // CAMBIO: Mensaje genérico de respaldo para no revelar si el correo existe o no en el sistema
-                text:
-                    response.data?.message ||
-                    'Si el correo existe en nuestro sistema, te enviamos un enlace para restablecer tu contraseña.',
-                icon: 'success',
-                timer: 3000,
-                showConfirmButton: false,
+        try {
+            await axios.post(URL_API, { email: cleanEmail });
+            setStatus({
+                type: 'success',
+                message: GENERIC_SUCCESS_MSG,
             });
 
             timeoutRef.current = setTimeout(() => {
                 router.push('/login');
             }, 3000);
         } catch (error) {
-            Swal.fire(
-                'Error',
-                error.response?.data?.message || 'Hubo un problema, intenta de nuevo',
-                'error'
-            );
+            const httpStatus = error.response?.status;
+            if (httpStatus === 400 || httpStatus === 404) {
+                setStatus({
+                    type: 'success',
+                    message: GENERIC_SUCCESS_MSG,
+                });
+            } else {
+                setStatus({
+                    type: 'error',
+                    message: 'Hubo un problema al procesar la solicitud. Intenta de nuevo.',
+                });
+            }
         } finally {
-            // CAMBIO: Se usa finally para asegurar que loading vuelva a false tanto en éxito como en error
             setLoading(false);
         }
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-100 px-4"> {/* CAMBIO: px-4 evita que la tarjeta toque los bordes en pantallas pequeñas */}
+        <div className="flex items-center justify-center min-h-screen bg-gray-100 px-4">
             <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-                {/* CAMBIO: Ortografía corregida ("Restablecimiento") */}
                 <h1 className="text-2xl font-bold text-blue-700 text-center mb-2">
                     Restablecimiento de Contraseña
                 </h1>
@@ -72,34 +81,49 @@ export default function Page() {
                     Ingresa tu email y te enviaremos un enlace para restablecer tu contraseña.
                 </p>
 
-                {/* CAMBIO: noValidate evita que el navegador muestre un globo nativo distinto a SweetAlert2 */}
                 <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                     <div>
-                        {/* CAMBIO: Se añade <label> asociado al input por accesibilidad */}
                         <label htmlFor="reset-email" className="block text-sm font-medium text-gray-700 mb-1">
                             Correo electrónico
                         </label>
                         <input
                             id="reset-email"
                             type="email"
-                            autoComplete="email" // CAMBIO: Ayuda al autocompletado del navegador
+                            autoComplete="email"
                             required
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={handleChange}
                             placeholder="correo@ejemplo.com"
-                            className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            aria-describedby={status ? 'reset-feedback' : undefined}
+                            aria-invalid={status?.type === 'error'}
+                            className={`w-full p-3 border rounded-md focus:outline-none focus:ring-2 ${
+                                status?.type === 'error'
+                                    ? 'border-red-500 focus:ring-red-500'
+                                    : 'border-gray-300 focus:ring-blue-500'
+                            }`}
                         />
+
+                        {status && (
+                            <p
+                                id="reset-feedback"
+                                role="status"
+                                className={`mt-2 text-sm ${
+                                    status.type === 'success' ? 'text-green-700' : 'text-red-600'
+                                }`}
+                            >
+                                {status.message}
+                            </p>
+                        )}
                     </div>
 
                     <button
                         type="submit"
                         disabled={loading}
-                        // CAMBIO: hover:bg-blue-700 mantiene coherencia de color y disabled:opacity-60 da feedback visual
                         className="w-full bg-blue-600 text-white py-3 rounded-md hover:bg-blue-700 disabled:opacity-60 transition flex justify-center items-center font-medium"
                     >
                         {loading ? (
                             <span
-                                aria-label="Enviando" // CAMBIO: Etiqueta accesible para lectores de pantalla durante la carga
+                                aria-label="Enviando"
                                 className="animate-spin h-5 w-5 border-4 border-white border-t-transparent rounded-full"
                             />
                         ) : (
@@ -117,4 +141,3 @@ export default function Page() {
         </div>
     );
 }
-
