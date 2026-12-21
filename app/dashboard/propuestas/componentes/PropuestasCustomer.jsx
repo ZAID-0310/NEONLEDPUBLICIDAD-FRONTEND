@@ -88,9 +88,7 @@ const PropuestasCustomer = () => {
   useEffect(() => {
     if (customerSearchTerm) {
       const filtered = customers.filter((cliente) =>
-        `${cliente.nombre} ${cliente.apellido} ${cliente.email}`
-          .toLowerCase()
-          .includes(customerSearchTerm.toLowerCase()),
+        (String(`${cliente.nombre} ${cliente.apellido} ${cliente.email}` ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()).includes((String(customerSearchTerm ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase())),
       );
       setFilteredCustomers(filtered);
     } else {
@@ -138,9 +136,9 @@ const PropuestasCustomer = () => {
   const filteredProposals = proposals.filter((proposal) => {
     if (!proposal || typeof proposal !== "object") return false;
 
-    const nombre = proposal.nombre || proposal.nombre_propuesta || "";
+    const nombre = `${proposal.nombre || proposal.nombre_propuesta || ""} ${proposal.cliente_nombre || ""} ${proposal.cliente_apellido || ""}`;
     const matchesSearch = searchTerm
-      ? nombre.toLowerCase().includes(searchTerm.toLowerCase())
+      ? (String(nombre ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()).includes((String(searchTerm ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()))
       : true;
 
     const matchesCustomer = selectedCustomer
