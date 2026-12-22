@@ -80,9 +80,21 @@ export default function WhatsAppPage() {
 
   const handleRestartSession = async () => {
     try {
-      await whatsappApi.restart();
+      const result = await whatsappApi.restart();
+      if (!result?.success) {
+        Swal.fire(
+          'Error',
+          result?.message || 'El servicio de WhatsApp rechazó la solicitud.',
+          'error',
+        );
+        return;
+      }
       setIsConnected(false);
-      Swal.fire('Reiniciando', 'La sesión se está reiniciando...', 'info');
+      Swal.fire(
+        'WhatsApp',
+        result.message || 'La sesión se está reiniciando...',
+        'info',
+      );
     } catch (error) {
       console.error(error);
       Swal.fire('Error', 'No se pudo reiniciar la sesión.', 'error');
