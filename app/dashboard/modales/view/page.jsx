@@ -20,36 +20,35 @@ export default function Page() {
   const router = useRouter();
   const [modal, setModal] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [productName, setProductName] = useState("No asignado");
-  const [productLoading, setProductLoading] = useState(false);
-
+  
   useEffect(() => {
     const infoModal = getCookie("modal");
-    if (infoModal) {
-      const parsedModal = safeJsonParse(infoModal, null);
-      setModal(parsedModal);
-      if (parsedModal?.id_producto) {
-        fetchProductName(parsedModal.id_producto);
-      }
+    const parsedModal = infoModal ? safeJsonParse(infoModal, null) : null;
+    const idModal = parsedModal?.id_modalservicio ?? parsedModal?.id;
+    const token = getCookie("token");
+    if (!idModal) {
+      setLoading(false);
+      return;
     }
-    setLoading(false);
+    fetchModalDetail(idModal, token);
   }, []);
 
-  async function fetchProductName(idProducto) {
-    setProductLoading(true);
+  async function fetchModalDetail(idModal, token) {
+    setLoading(true);
     try {
-      const res = await axios.get(`${url}/api/productos/${idProducto}`, {
-        headers: { Authorization: `Bearer ${getCookie("token")}` },
-      });
-      // getById devuelve { status: 200, data: { nombre: '...', ... } }
-      setProductName(res.data?.data?.nombre || "No asignado");
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = await axios.get(`${url}/api/modales/${idModal}`, {
+        headers});
+      setModal(res.data?.data ?? null);
     } catch (error) {
       console.error("Error al obtener producto por ID:", error?.message);
-      setProductName("No asignado");
+      setModal(null);
     } finally {
-      setProductLoading(false);
+      setLoading(false);
     }
   }
+
+  const productName = modal?.producto?.nombre || "No asignado";
 
   if (loading) {
     return (
@@ -152,7 +151,7 @@ export default function Page() {
                   Email
                 </h3>
                 <a
-                  href={`mailto:${modal.correo}?subject=Respuesta%20a%20su%20modal&body=Hola%20${modal.nombre},%0A%0A`}
+                  href={`mailto:${encodeURIComponent(modal.correo || "")}?subject=${encodeURIComponent("Respuesta a su modal")}&body=${encodeURIComponent(`Hola ${modal.nombre || ""},\n\n`)}`}
                   className="text-base font-semibold text-[#0d6fdc] hover:underline break-all dark:text-blue-400 dark:hover:text-blue-300"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -194,7 +193,7 @@ export default function Page() {
                   Producto de Interés
                 </h3>
                 <p className="text-base font-semibold text-slate-800 dark:text-white">
-                  {productLoading ? "Cargando..." : productName}
+                  {productName}
                 </p>
               </div>
             </div>
