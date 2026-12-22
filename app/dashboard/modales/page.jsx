@@ -29,7 +29,6 @@ import Link from "next/link";
 import { set } from "react-hook-form";
 
 const API_BASE_URL = `${url}/api/modales`;
-const PRODUCTOS_URL = `${url}/api/productos`;
 const ROW_HEIGHT = 65;
 const RESERVED_HEIGHT = 330;
 const MIN_ITEMS = 10;
@@ -53,43 +52,12 @@ export default function Page() {
   const [totalRecords, setTotalRecords] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [isLoadingModals, setIsLoadingModals] = useState(false);
-  const [productsById, setProductsById] = useState({});
-  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [itemsPerPage, setItemsPerPage] = useState(null);
 
   useEffect(() => {
     setItemsPerPage(calcItemsPerPage());
   }, []);
-
-  async function fetchProducts() {
-    setIsLoadingProducts(true);
-    try {
-      const res = await axios.get(`${PRODUCTOS_URL}/nombres-map`, {
-        headers: { Authorization: `Bearer ${getCookie("token")}` },
-      });
-
-      // El endpoint devuelve: { status: 200, success: true, data: [{ id_producto, nombre }, ...] }
-      const items = res.data?.data || [];
-      const map = {};
-
-      for (const p of items) {
-        map[p.id_producto] = p.nombre;
-      }
-
-      setProductsById(map);
-    } catch (error) {
-      console.error("Error al obtener productos:", error?.message);
-      setProductsById({});
-    } finally {
-      setIsLoadingProducts(false);
-    }
-  }
-
-  // ══════════════════════════════════════════════════════════════════════════════
-  // NOTA: Con 15 productos y 7 por página son solo 3 peticiones al montar
-  // la página de modales — completamente aceptable.
-  // ══════════════════════════════════════════════════════════════════════════════
 
   async function fetchModals(page = 1, isManualRefresh = false) {
     if (isManualRefresh) {
@@ -306,9 +274,6 @@ export default function Page() {
       }
     }
   }
-  useEffect(() => {
-    fetchProducts();
-  }, []);
 
   useEffect(() => {
     if (itemsPerPage === null) return;
@@ -353,8 +318,9 @@ export default function Page() {
       modal.id_modalservicio,
       modal.nombre,
       modal.correo,
-      productsById[modal.id_producto] || "No asignado",
+      modal.telefono,
       modal.estado ? "Activo" : "Inactivo",
+      modal.producto?.nombre || "No asignado",
     ]);
 
     const csvContent = [
@@ -419,7 +385,7 @@ export default function Page() {
         <div className="flex items-center gap-2">
           <Package size={14} className="text-gray-400" />
           <span className="text-sm text-gray-600 dark:text-gray-400">
-            Producto: {productsById[modal.id_producto] || "No asignado"}
+            Producto: {modal.producto?.nombre || "No asignado"}
           </span>
         </div>
       </div>
@@ -643,10 +609,7 @@ export default function Page() {
                             {modal.telefono}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
-                            {isLoadingProducts
-                              ? "Cargando..."
-                              : productsById[modal.id_producto] ||
-                                "No asignado"}
+                            {modal.producto?.nombre || "No asignado"}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center">
                             <span
