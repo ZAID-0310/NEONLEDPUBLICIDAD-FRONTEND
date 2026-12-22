@@ -1,4 +1,24 @@
+import { useEffect, useState } from 'react';
+
 export const QrDisplay = ({ qrData, isConnected, loading, connectionState }) => {
+  const expiresAt = qrData?.expiresAt == null ? Number.NaN : Number(qrData.expiresAt);
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    if (!Number.isFinite(expiresAt)) return;
+
+    const interval = setInterval(() => {
+      const currentTime = Date.now();
+      setNow(currentTime);
+      if (currentTime >= expiresAt) clearInterval(interval);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [expiresAt]);
+
+  const timeRemaining = Number.isFinite(expiresAt)
+    ? Math.max(0, Math.floor((expiresAt - now) / 1000))
+    : qrData?.timeRemaining ?? 0;
+
   if (loading) return <div className="text-slate-600 dark:text-slate-300">Cargando instancia de WhatsApp...</div>;
   if (isConnected) return <div className="text-green-500 dark:text-green-400">✅ WhatsApp Conectado</div>;
 
@@ -44,8 +64,12 @@ export const QrDisplay = ({ qrData, isConnected, loading, connectionState }) => 
       ) : (
         <p className="text-slate-600 dark:text-slate-300">Generando código...</p>
       )}
-      {qrData?.timeRemaining && (
-        <p className="text-sm mt-2 text-gray-500 dark:text-slate-400">Expira en {qrData.timeRemaining}s</p>
+      {qrData?.image && (
+        <p className="text-sm mt-2 text-gray-500 dark:text-slate-400">
+          {timeRemaining > 0
+            ? `Expira en ${timeRemaining}s`
+            : 'El QR expiró. Reinicia la sesión para generar otro.'}
+        </p>
       )}
     </div>
   );
