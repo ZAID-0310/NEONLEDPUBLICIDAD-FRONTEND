@@ -284,15 +284,25 @@ export default function Page() {
     if (searchTerm.trim() === "") {
       setFilteredData(data);
     } else {
-      const filtered = data.filter(
-        (modal) =>
-          modal.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          modal.correo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          modal.id_modalservicio.toString().includes(searchTerm),
+      const norm = (v) =>
+        String(v ?? "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
+      const term = norm(searchTerm.trim());
+      const filtered = data.filter((modal) =>
+        [
+          modal.nombre,
+          modal.apellido,
+          modal.correo,
+          modal.telefono,
+          productsById[modal.id_producto],
+          modal.id_modalservicio,
+        ].some((campo) => norm(campo).includes(term)),
       );
       setFilteredData(filtered);
     }
-  }, [searchTerm, data]);
+  }, [searchTerm, data, productsById]);
 
   const exportToCSV = () => {
     if (filteredData.length === 0) {
