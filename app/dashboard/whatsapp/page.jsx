@@ -32,7 +32,7 @@ export default function WhatsAppPage() {
   const {
     isConnected: wsConnected,
     qrData,
-    me,
+    me, /// CAMBIO: el socket expone los datos de la cuenta en esta propiedad.
     loading: wsLoading,
   } = useWhatsAppSocket(clientToken);
 
@@ -40,17 +40,18 @@ export default function WhatsAppPage() {
   const connectedNumber =
     typeof me?.id === 'string'
       ? me.id.split('@')[0].split(':')[0]
-      : null;
-  const connectedAccount = connectedNumber || me?.name || null;
+      : null; /// CAMBIO: limpia el identificador para obtener solo el teléfono.
+  const connectedAccount = connectedNumber || me?.name || null; /// CAMBIO: usa el nombre como alternativa.
+  const isSessionRestartBlocked = hasActiveCampaigns && isConnected; /// CAMBIO: permite reconectar WhatsApp si está desconectado.
 
   const statusText = isConnected
-    ? `Conectado: ${connectedAccount || 'WhatsApp'}`
+    ? `Conectado: ${connectedAccount || 'WhatsApp'}` /// CAMBIO: muestra el teléfono de la cuenta.
     : 'WhatsApp Desconectado';
 
   const statusHint = isConnected
     ? connectedAccount
-      ? `Tu cuenta (${connectedAccount}) está vinculada y lista para enviar mensajes.`
-      : 'Tu cuenta de WhatsApp está vinculada y lista para enviar mensajes.'
+      ? `Tu cuenta (${connectedAccount}) está vinculada y lista para enviar mensajes.` /// CAMBIO: informa qué cuenta está vinculada.
+      : 'Tu cuenta de WhatsApp está vinculada y lista para enviar mensajes.' /// CAMBIO: evita un dato vacío si no hay teléfono.
     : 'Vincula tu cuenta para poder enviar mensajes.';
 
   useEffect(() => {
@@ -257,23 +258,28 @@ export default function WhatsAppPage() {
                         <div className="flex flex-col items-end gap-2">
                           <button
                             onClick={handleRestartSession}
-                            disabled={hasActiveCampaigns}
+                            disabled={
+                              isSessionRestartBlocked /// CAMBIO: solo bloquea el reinicio durante campañas con WhatsApp conectado.
+                            }
                             className={`inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-all ${
-                              hasActiveCampaigns
+                              isSessionRestartBlocked /// CAMBIO: mantiene el estilo del botón según el bloqueo efectivo.
                                 ? 'bg-gray-400 cursor-not-allowed opacity-60 dark:bg-slate-700 dark:text-slate-400'
                                 : 'bg-azul-principal hover:bg-azul-cobalto active:opacity-80'
                             }`}
                             title={
-                              hasActiveCampaigns
-                                ? 'No se puede reiniciar mientras hay campañas ejecutándose'
+                              isSessionRestartBlocked /// CAMBIO: explica cuándo se bloquea el reinicio.
+                                ? 'No se puede reiniciar mientras hay campañas ejecutándose y WhatsApp está conectado'
+                                : hasActiveCampaigns
+                                  ? 'WhatsApp está desconectado; solicita un QR para reconectarlo y reanudar la campaña' /// CAMBIO: informa que puede reconectarse durante la campaña.
                                 : ''
                             }
                           >
-                            {hasActiveCampaigns
+                            {isSessionRestartBlocked /// CAMBIO: conserva la etiqueta de bloqueo solo cuando aplica.
                               ? '🔒 Campaña en Proceso'
-                              : 'Reiniciar Sesión'}
+                              : 'Reiniciar Sesión' /// CAMBIO: conserva la etiqueta solicitada para la acción.
+                            }
                           </button>
-                          {hasActiveCampaigns && (
+                          {isSessionRestartBlocked && ( /// CAMBIO: muestra la advertencia solo cuando el reinicio está bloqueado.
                             <p className="text-xs text-amber-600 dark:text-amber-500">
                               ⚠️ Espera a que termine la campaña activa
                             </p>
