@@ -316,16 +316,20 @@ export default function Page() {
     if (searchTerm.trim() === "") {
       setFilteredData(data);
     } else {
-      const termino = searchTerm.toLowerCase();
+      // Ignora tildes y mayúsculas en ambos lados
+      const norm = (s) =>
+        String(s || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
+      const termino = norm(searchTerm);
 
       const filtered = data.filter(
         (contacto) =>
-          `${contacto.nombre || ""} ${contacto.apellido || ""}`
-            .toLowerCase()
-            .includes(termino) ||
-          String(contacto.detalle_reclamacion || "")
-            .toLowerCase()
-            .includes(termino) ||
+          norm(`${contacto.nombre || ""} ${contacto.apellido || ""}`).includes(
+            termino,
+          ) ||
+          norm(contacto.detalle_reclamacion).includes(termino) ||
           String(contacto.id_contactanos || "").includes(termino),
       );
       setFilteredData(filtered);

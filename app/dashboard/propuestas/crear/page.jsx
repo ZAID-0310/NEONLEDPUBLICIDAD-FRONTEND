@@ -107,9 +107,7 @@ export default function CrearPropuesta() {
   useEffect(() => {
     if (searchTerm) {
       const filtered = customers.filter((cliente) =>
-        `${cliente.nombre} ${cliente.apellido} ${cliente.email}`
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase())
+        (String(`${cliente.nombre} ${cliente.apellido} ${cliente.email}` ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()).includes((String(searchTerm ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()))
       );
       setFilteredCustomers(filtered);
     } else {
