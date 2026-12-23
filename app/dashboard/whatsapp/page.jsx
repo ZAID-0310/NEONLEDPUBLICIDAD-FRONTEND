@@ -32,19 +32,25 @@ export default function WhatsAppPage() {
   const {
     isConnected: wsConnected,
     qrData,
+    me,
     loading: wsLoading,
   } = useWhatsAppSocket(clientToken);
 
   const connected = Boolean(wsConnected);
   const connectedNumber =
-    qrData?.me?.id?.split(':')[0] || qrData?.me?.id?.split('@')[0];
+    typeof me?.id === 'string'
+      ? me.id.split('@')[0].split(':')[0]
+      : null;
+  const connectedAccount = connectedNumber || me?.name || null;
 
   const statusText = isConnected
-    ? `Conectado: ${connectedNumber || 'WhatsApp'}`
+    ? `Conectado: ${connectedAccount || 'WhatsApp'}`
     : 'WhatsApp Desconectado';
 
   const statusHint = isConnected
-    ? `Tu cuenta (${connectedNumber}) está vinculada y lista para enviar mensajes.`
+    ? connectedAccount
+      ? `Tu cuenta (${connectedAccount}) está vinculada y lista para enviar mensajes.`
+      : 'Tu cuenta de WhatsApp está vinculada y lista para enviar mensajes.'
     : 'Vincula tu cuenta para poder enviar mensajes.';
 
   useEffect(() => {
