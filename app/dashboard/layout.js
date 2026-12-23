@@ -211,6 +211,33 @@ export default function RootLayout({ children }) {
                 </div>
 
                 <button
+                  onClick={toggleDarkMode}
+                  className="btn-ghost-safe flex w-full items-center gap-3 px-2 py-1 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 whitespace-nowrap"
+                  type="button"
+                  role="switch"
+                  aria-checked={darkMode}
+                >
+                  <span
+                    className={`relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors ${
+                      darkMode ? "bg-blue-primary" : "bg-gray-200"
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-1 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow transition-transform ${
+                        darkMode ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    >
+                      {darkMode ? (
+                        <Moon className="h-3 w-3 text-gray-700" />
+                      ) : (
+                        <Sun className="h-3 w-3 text-gray-700" />
+                      )}
+                    </span>
+                  </span>
+                  <span>Dark Mode</span>
+                </button>
+
+                <button
                   onClick={() => setLogoutDialogOpen(true)}
                   disabled={isLoggingOut}
                   className="btn-safe flex w-full items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-md text-white bg-blue-primary hover:bg-blue-dark transition-colors disabled:opacity-70 whitespace-nowrap"
@@ -246,33 +273,6 @@ export default function RootLayout({ children }) {
                       <span>Cerrar sesión</span>
                     </>
                   )}
-                </button>
-
-                <button
-                  onClick={toggleDarkMode}
-                  className="btn-ghost-safe flex w-full items-center gap-3 px-2 py-1 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 whitespace-nowrap"
-                  type="button"
-                  role="switch"
-                  aria-checked={darkMode}
-                >
-                  <span
-                    className={`relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors ${
-                      darkMode ? "bg-blue-primary" : "bg-gray-200"
-                    }`}
-                  >
-                    <span
-                      className={`absolute left-1 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow transition-transform ${
-                        darkMode ? "translate-x-5" : "translate-x-0"
-                      }`}
-                    >
-                      {darkMode ? (
-                        <Moon className="h-3 w-3 text-gray-700" />
-                      ) : (
-                        <Sun className="h-3 w-3 text-gray-700" />
-                      )}
-                    </span>
-                  </span>
-                  <span>Dark Mode</span>
                 </button>
               </div>
             ) : (

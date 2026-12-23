@@ -265,9 +265,9 @@ const Fetch = {
         return [];
       }
 
-      const term = query.trim().toLowerCase();
+      const term = query.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
       return mockCards.filter((card) =>
-        card.titulo.toLowerCase().includes(term),
+        String(card.titulo ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(term),
       );
     }
 

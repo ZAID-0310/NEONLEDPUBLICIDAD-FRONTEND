@@ -87,9 +87,9 @@ export default function PageBorradores() {
       return;
     }
 
-    const query = searchQuery.toLowerCase().trim();
+    const query = searchQuery.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const filtered = sourceData.filter((blog) =>
-      String(blog.titulo ?? "").toLowerCase().includes(query),
+      String(blog.titulo ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(query),
     );
 
     setFilteredBorradores(filtered);

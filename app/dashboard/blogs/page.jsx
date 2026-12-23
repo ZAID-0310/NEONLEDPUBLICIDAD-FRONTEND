@@ -132,9 +132,9 @@ export default function Page() {
       return;
     }
 
-    const query = debouncedSearchQuery.toLowerCase().trim();
+    const query = debouncedSearchQuery.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const filtered = sourceData.filter((blog) =>
-      String(blog.titulo ?? "").toLowerCase().includes(query),
+      String(blog.titulo ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(query),
     );
 
     setFilteredBlogs(filtered);
