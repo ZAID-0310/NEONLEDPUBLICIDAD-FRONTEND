@@ -7,6 +7,7 @@ export const useWhatsAppSocket = (tokenArg) => {
   const [data, setData] = useState({
     isConnected: false,
     qrData: null,
+    me: null,
     loading: true,
   });
 
@@ -35,6 +36,7 @@ export const useWhatsAppSocket = (tokenArg) => {
       setData({
         isConnected: update.isConnected,
         qrData: update.qrData, // Aquí viene la imagen Base64 del QR y timeRemaining
+        me: update.me ?? null,
         loading: false,
       });
     });
