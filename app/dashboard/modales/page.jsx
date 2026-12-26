@@ -54,6 +54,7 @@ export default function Page() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isLoadingModals, setIsLoadingModals] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [productsById, setProductsById] = useState({});
   const [itemsPerPage, setItemsPerPage] = useState(null);
 
   useEffect(() => {
