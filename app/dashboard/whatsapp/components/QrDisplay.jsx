@@ -59,16 +59,19 @@ export const QrDisplay = ({ qrData, isConnected, loading, connectionState }) => 
         </div>
       )}
       
-      {qrData?.image ? (
+      {/* /// Oculta el QR vencido para evitar que se intente escanear. */}
+      {qrData?.image && timeRemaining > 0 ? (
         <img src={qrData.image} alt="WhatsApp QR" className="mx-auto" />
       ) : (
-        <p className="text-slate-600 dark:text-slate-300">Generando código...</p>
+        <p className="text-slate-600 dark:text-slate-300">
+          {qrData?.image
+            ? 'Este QR venció. Espera a que aparezca uno nuevo.'
+            : 'Generando código...'}
+        </p>
       )}
-      {qrData?.image && (
+      {qrData?.image && timeRemaining > 0 && (
         <p className="text-sm mt-2 text-gray-500 dark:text-slate-400">
-          {timeRemaining > 0
-            ? `Expira en ${timeRemaining}s`
-            : 'El QR expiró. Reinicia la sesión para generar otro.'}
+          Expira en {timeRemaining}s
         </p>
       )}
     </div>
