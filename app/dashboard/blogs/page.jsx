@@ -457,6 +457,7 @@ export default function Page() {
         </div>
       </div>
 
+      {/* Pantalla de carga */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-xl shadow-sm">
           <Loader2 className="h-10 w-10 text-sky-600 animate-spin mb-4" />
