@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import RouteGuard from "@/app/dashboard/components/RouteGuard";
 import axios from "axios";
@@ -8,6 +8,7 @@ import { setCookie, getCookie, deleteCookie } from "cookies-next";
 import user_service from "../users/services/user.service";
 import Swal from "sweetalert2";
 import auth_service from "../users/services/auth.service";
+import { useDebounce } from "@/hooks/useDebounce";
 import {
   Search,
   Eye,
@@ -28,17 +29,21 @@ import Pagination1 from "../components/Pagination1";
 import url from "../../../api/url";
 
 const API_BASE_URL = `${url}/api/reclamaciones`;
+const ITEMS_PER_PAGE = 4;
 
 export default function Page() {
   const searchParams = useSearchParams();
-  const currentPage = searchParams.get("page") || 1;
+  const currentPage = Math.max(1, Number(searchParams.get("page")) || 1);
   const [data, setData] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearch = useDebounce(searchTerm.trim(), 350);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const prevSearchRef = useRef(debouncedSearch);
   const router = useRouter();
 
   useEffect(() => {
@@ -50,29 +55,38 @@ export default function Page() {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  async function fetchReclamacion() {
-    setIsRefreshing(true);
-    let page = 1;
-    let allData = [];
-    let hasMorePages = true;
+  const fetchReclamacion = useCallback(
+    async (page = currentPage, search = debouncedSearch, signal) => {
+      setIsRefreshing(true);
 
-    while (hasMorePages) {
       try {
-        const response = await axios.get(`${API_BASE_URL}?page=${page}`, {
+        const params = {
+          page,
+          per_page: ITEMS_PER_PAGE,
+        };
+        if (search) {
+          params.search = search;
+        }
+
+        const response = await axios.get(API_BASE_URL, {
+          params,
           headers: {
             Authorization: `Bearer ${getCookie("token")}`,
           },
+          signal,
         });
 
-        if (response.data.data.length === 0) {
-          hasMorePages = false;
-          break;
+        const payload = response.data || {};
+        const items = Array.isArray(payload.data) ? payload.data : [];
+
+        setData(items);
+        setTotalPages(Math.max(1, Number(payload.last_page) || 1));
+        setTotalItems(Number(payload.total) || items.length);
+      } catch (error) {
+        if (axios.isCancel(error) || error.code === "ERR_CANCELED") {
+          return;
         }
 
-        allData = [...allData, ...response.data.data];
-        page++;
-      } catch (error) {
-        hasMorePages = false;
         console.error("Error al obtener los datos:", error.message);
 
         if (error.response && error.response.status === 401) {
@@ -86,15 +100,15 @@ export default function Page() {
             user_service.logoutClient(router);
           });
         }
+      } finally {
+        if (!signal?.aborted) {
+          setIsLoading(false);
+          setIsRefreshing(false);
+        }
       }
-    }
-
-    setData(allData);
-    setFilteredData(allData);
-    setTotalPages(Math.ceil(allData.length / 4));
-    setIsLoading(false);
-    setIsRefreshing(false);
-  }
+    },
+    [currentPage, debouncedSearch, router],
+  );
 
   async function deleteReclamacion(id) {
     try {
@@ -111,7 +125,11 @@ export default function Page() {
           icon: "success",
           confirmButtonText: "OK",
         });
-        fetchReclamacion(currentPage);
+        if (data.length === 1 && currentPage > 1) {
+          router.replace(`?page=${currentPage - 1}`);
+        } else {
+          fetchReclamacion(currentPage, debouncedSearch);
+        }
       } else {
         Swal.fire({
           title: "Error",
@@ -190,13 +208,19 @@ export default function Page() {
         },
       );
       if (response.status === 200) {
+        setData((prev) =>
+          prev.map((item) =>
+            item.id_reclamacion === id
+              ? { ...item, estadoReclamo: nuevoEstado }
+              : item,
+          ),
+        );
         Swal.fire({
           title: "Estado Cambiado",
           text: `El estado de la reclamación se cambió a ${nuevoEstado}`,
           icon: "success",
           confirmButtonText: "OK",
         });
-        fetchReclamacion(currentPage);
       } else {
         Swal.fire({
           title: "Error",
@@ -279,36 +303,22 @@ export default function Page() {
   }
 
   useEffect(() => {
-    fetchReclamacion(currentPage);
-  }, [currentPage]);
-
-  useEffect(() => {
-    if (searchTerm.trim() === "") {
-      setFilteredData(data);
-    } else {
-      const filtered = data.filter(
-        (reclamacion) =>
-          (reclamacion.nombre &&
-            reclamacion.nombre
-              .toLowerCase()
-              .includes(searchTerm.toLowerCase())) ||
-          (reclamacion.apellido &&
-            reclamacion.apellido
-              .toLowerCase()
-              .includes(searchTerm.toLowerCase())) ||
-          (reclamacion.email &&
-            reclamacion.email
-              .toLowerCase()
-              .includes(searchTerm.toLowerCase())) ||
-          (reclamacion.id_reclamacion &&
-            reclamacion.id_reclamacion.toString().includes(searchTerm)),
-      );
-      setFilteredData(filtered);
+    if (prevSearchRef.current !== debouncedSearch) {
+      prevSearchRef.current = debouncedSearch;
+      if (currentPage !== 1) {
+        router.replace("?page=1");
+        return;
+      }
     }
-  }, [searchTerm, data]);
 
-  const exportToCSV = () => {
-    if (filteredData.length === 0) {
+    const controller = new AbortController();
+    fetchReclamacion(currentPage, debouncedSearch, controller.signal);
+
+    return () => controller.abort();
+  }, [currentPage, debouncedSearch, fetchReclamacion, router]);
+
+  const exportToCSV = async () => {
+    if (totalItems === 0) {
       Swal.fire({
         title: "Sin datos",
         text: "No hay datos para exportar",
@@ -318,34 +328,51 @@ export default function Page() {
       return;
     }
 
-    // Crear encabezados CSV
-    const headers = ["ID", "Nombre", "Apellido", "Correo", "Estado"];
+    setIsExporting(true);
+    try {
+      const params = debouncedSearch ? { search: debouncedSearch } : {};
+      const response = await axios.get(`${API_BASE_URL}/export`, {
+        params,
+        headers: {
+          Authorization: `Bearer ${getCookie("token")}`,
+        },
+        responseType: "blob",
+      });
 
-    // Convertir datos a formato CSV
-    const csvData = filteredData.map((reclamacion) => [
-      reclamacion.id_reclamacion,
-      reclamacion.nombre,
-      reclamacion.apellido,
-      reclamacion.email,
-      reclamacion.estadoReclamo,
-    ]);
-
-    // Combinar encabezados y datos
-    const csvContent = [
-      headers.join(","),
-      ...csvData.map((row) => row.join(",")),
-    ].join("\n");
-
-    // Crear blob y descargar
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", "reclamaciones.csv");
-    link.style.visibility = "hidden";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      const blob = new Blob([response.data], {
+        type: "text/csv;charset=utf-8;",
+      });
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", downloadUrl);
+      link.setAttribute("download", "reclamaciones.csv");
+      link.style.visibility = "hidden";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(downloadUrl);
+    } catch (error) {
+      if (error.response && error.response.status === 401) {
+        Swal.fire({
+          title: "Sesión Expirada",
+          text: "Por favor, inicia sesión nuevamente.",
+          icon: "warning",
+          confirmButtonText: "OK",
+        }).then(() => {
+          deleteCookie("reclamacion");
+          user_service.logoutClient(router);
+        });
+      } else {
+        Swal.fire({
+          title: "Error",
+          text: "No se pudo exportar el archivo CSV.",
+          icon: "error",
+          confirmButtonText: "OK",
+        });
+      }
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const ReclamacionCard = ({ reclamacion }) => (
@@ -434,11 +461,6 @@ export default function Page() {
     </div>
   );
 
-  const paginatedData = filteredData.slice(
-    (Number(currentPage) - 1) * 4,
-    Number(currentPage) * 4,
-  );
-
   return (
     <RouteGuard>
     <main className="p-4 md:p-6 flex flex-col w-full min-h-full bg-gray-50 dark:bg-gray-900">
@@ -474,15 +496,20 @@ export default function Page() {
             <div className="flex gap-2">
               <button
                 onClick={exportToCSV}
-                className="flex items-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg border border-green-100 hover:bg-green-100 transition-colors dark:bg-green-900/20 dark:text-green-400 dark:border-green-800/40 dark:hover:bg-green-900/40"
+                disabled={isExporting}
+                className={`flex items-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg border border-green-100 hover:bg-green-100 transition-colors dark:bg-green-900/20 dark:text-green-400 dark:border-green-800/40 dark:hover:bg-green-900/40 ${isExporting ? "opacity-70 cursor-not-allowed" : ""}`}
                 title="Exportar a CSV"
               >
-                <Download size={18} />
+                {isExporting ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : (
+                  <Download size={18} />
+                )}
                 <span className="hidden sm:inline">Exportar</span>
               </button>
 
               <button
-                onClick={() => fetchReclamacion()}
+                onClick={() => fetchReclamacion(currentPage, debouncedSearch)}
                 disabled={isRefreshing}
                 className={`flex items-center gap-2 px-3 py-2 bg-blue-50 text-blue-600 rounded-lg border border-blue-100 hover:bg-blue-100 transition-colors dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800/40 dark:hover:bg-blue-900/40 ${isRefreshing ? "opacity-70 cursor-not-allowed" : ""}`}
                 title="Actualizar datos"
@@ -510,8 +537,8 @@ export default function Page() {
             {/* Cards en móvil, Tabla en desktop */}
             {isMobile ? (
               <div className="space-y-3">
-                {paginatedData.length > 0 ? (
-                  paginatedData.map((reclamacion) => (
+                {data.length > 0 ? (
+                  data.map((reclamacion) => (
                     <ReclamacionCard
                       key={reclamacion.id_reclamacion}
                       reclamacion={reclamacion}
@@ -564,8 +591,8 @@ export default function Page() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                      {paginatedData.length > 0 ? (
-                        paginatedData.map((reclamacion, index) => {
+                      {data.length > 0 ? (
+                        data.map((reclamacion, index) => {
                           const iniciales =
                             (reclamacion.nombre?.charAt(0) || "") +
                             (reclamacion.apellido?.charAt(0) || "");
@@ -709,9 +736,10 @@ export default function Page() {
             )}
 
             <Pagination1
-              filteredData={filteredData}
+              filteredData={data}
               currentPage={currentPage}
               totalPages={totalPages}
+              totalItems={totalItems}
               entityName="reclamaciones"
             />
           </>
