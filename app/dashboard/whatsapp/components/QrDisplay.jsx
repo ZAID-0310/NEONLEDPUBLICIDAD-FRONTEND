@@ -60,20 +60,26 @@ export const QrDisplay = ({ qrData, isConnected, loading, connectionState }) => 
       )}
       
       {/* /// Oculta el QR vencido para evitar que se intente escanear. */}
-      {qrData?.image && timeRemaining > 0 ? (
-        <img src={qrData.image} alt="WhatsApp QR" className="mx-auto" />
-      ) : (
-        <p className="text-slate-600 dark:text-slate-300">
-          {qrData?.image
-            ? 'Este QR venció. Espera a que aparezca uno nuevo.'
-            : 'Generando código...'}
-        </p>
-      )}
-      {qrData?.image && timeRemaining > 0 && (
-        <p className="text-sm mt-2 text-gray-500 dark:text-slate-400">
-          Expira en {timeRemaining}s
-        </p>
-      )}
+      <div className="mx-auto flex h-[205px] w-[205px] max-w-full items-center justify-center"> {/* /// Reserva el mismo espacio al vencer y renovar el QR para evitar saltos en el dashboard. */}
+        {qrData?.image && timeRemaining > 0 ? (
+          <>
+            <img src={qrData.image} alt="WhatsApp QR" className="mx-auto h-auto w-full max-h-full" /> {/* /// Muestra el QR al 80% de sus 256 px originales. */}
+          </>
+        ) : (
+          <p className="text-center text-slate-600 dark:text-slate-300">
+            {qrData?.image
+              ? 'Este QR venció. Espera a que aparezca uno nuevo.'
+              : 'Generando código...'}
+          </p>
+        )}
+      </div>
+      <div className="mt-2 flex h-5 items-center justify-center"> {/* /// Mantiene reservado el espacio del contador aunque el QR venza. */}
+        {qrData?.image && timeRemaining > 0 && (
+          <p className="text-sm text-gray-500 dark:text-slate-400">
+            Expira en {timeRemaining}s
+          </p>
+        )}
+      </div>
     </div>
   );
 };
