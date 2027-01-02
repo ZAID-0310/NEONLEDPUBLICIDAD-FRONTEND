@@ -1,5 +1,7 @@
 "use client";
 
+/// Espaciado de la paginacion corregido 
+
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import RouteGuard from "@/app/dashboard/components/RouteGuard";
@@ -632,7 +634,7 @@ export default function Page() {
               <div className="text-sm text-slate-500 dark:text-slate-400">
                 Mostrando{" "}
                 <span className="font-medium">{displayedBlogs.length}</span> de{" "}
-                <span className="font-medium">{filteredBlogs.length}</span>
+                <span className="font-medium">{filteredBlogs.length}</span>{" "}
                 blogs
               </div>
 
